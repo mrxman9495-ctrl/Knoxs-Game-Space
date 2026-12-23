@@ -2,129 +2,126 @@ package com.xeno.knoxsgamespace
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.graphics.Color
-import android.graphics.Typeface
 import android.view.Gravity
-import android.view.View
 import android.widget.*
+import android.text.InputType
 
 class MainActivity : Activity() {
     private val bg = Color.rgb(7, 11, 8)
     private val panel = Color.rgb(17, 25, 18)
     private val neon = Color.rgb(182, 255, 0)
     private val muted = Color.rgb(151, 166, 151)
+    private val prefs by lazy { getSharedPreferences("knox_tools", MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
+        render()
+    }
+
+    private fun render() {
+        val root = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setBackgroundColor(bg) }
         val scroll = ScrollView(this)
-        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(22), dp(20), dp(28)) }
+        val page = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(18), dp(20), dp(18), dp(28)) }
         scroll.addView(page)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(scroll, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
 
         val brand = row()
-        val logo = TextView(this).apply {
-            text = "K"; textSize = 28f; gravity = Gravity.CENTER; setTextColor(bg); setTypeface(null, Typeface.BOLD)
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(neon); shape = android.graphics.drawable.GradientDrawable.OVAL }
-        }
-        brand.addView(logo, LinearLayout.LayoutParams(dp(48), dp(48)))
-        val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
+        brand.addView(label("K", 27f, bg, true).apply { gravity = Gravity.CENTER; background = shape(neon); }, android.widget.LinearLayout.LayoutParams(dp(48), dp(48)))
+        val names = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
         names.addView(label("KNOX'S GAME SPACE", 18f, Color.WHITE, true))
-        names.addView(label("XENO TECHNOLOGY  •  GAMING CORE", 10f, neon, true))
-        brand.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
+        names.addView(label("XENO TECHNOLOGY  •  FREE GAMING TOOLS", 10f, neon, true))
+        brand.addView(names)
         page.addView(brand)
 
         val hero = card()
         hero.addView(label("GAME MODE", 11f, neon, true))
-        hero.addView(label("Your arena. Your rules.", 25f, Color.WHITE, true).apply { setPadding(0, dp(8), 0, dp(4)) })
-        hero.addView(label("A clean gaming toolbox — no ads, no VIP, no subscriptions.", 13f, muted, false))
-        val gameRow = row()
-        gameRow.addView(actionButton("FREE FIRE", neon) { launchGame("com.dts.freefireth") }, LinearLayout.LayoutParams(0, dp(48), 1f))
-        gameRow.addView(space(10))
-        gameRow.addView(actionButton("FF MAX", Color.WHITE) { launchGame("com.dts.freefiremax") }, LinearLayout.LayoutParams(0, dp(48), 1f))
-        hero.addView(gameRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
-        page.addView(hero, marginBottom(16))
+        hero.addView(label("Your arena. Your rules.", 24f, Color.WHITE, true))
+        hero.addView(label("No ads • No VIP • No subscription", 13f, muted, false))
+        val games = row()
+        games.addView(button("FREE FIRE", neon) { launchGame("com.dts.freefireth") }, android.widget.LinearLayout.LayoutParams(0, dp(46), 1f))
+        games.addView(space(8))
+        games.addView(button("FF MAX", Color.WHITE) { launchGame("com.dts.freefiremax") }, android.widget.LinearLayout.LayoutParams(0, dp(46), 1f))
+        hero.addView(games)
+        page.addView(hero, bottom(14))
 
-        page.addView(section("QUICK OPTIMIZATION"))
-        val quick = card()
-        quick.addView(settingRow("Battery settings", "Open Android battery controls", "OPEN") { openSettings(Settings.ACTION_BATTERY_SAVER_SETTINGS) })
-        quick.addView(separator())
-        quick.addView(settingRow("Display settings", "Brightness and refresh options", "OPEN") { openSettings(Settings.ACTION_DISPLAY_SETTINGS) })
-        quick.addView(separator())
-        quick.addView(settingRow("Do Not Disturb", "Reduce interruptions while gaming", "OPEN") { openSettings(Settings.ACTION_ZEN_MODE_SETTINGS) })
-        page.addView(quick, marginBottom(16))
+        page.addView(section("CRAZY TAP"))
+        val tap = card()
+        val x = edit("X coordinate", prefs.getInt("tap_x", 540).toString())
+        val y = edit("Y coordinate", prefs.getInt("tap_y", 1200).toString())
+        val interval = edit("Interval (ms, min 100)", prefs.getInt("tap_interval", 500).toString())
+        tap.addView(x); tap.addView(y); tap.addView(interval)
+        tap.addView(button("SAVE TAP SETTINGS", neon) {
+            val xx=x.text.toString().toIntOrNull(); val yy=y.text.toString().toIntOrNull(); val it=interval.text.toString().toIntOrNull()
+            if (xx == null || yy == null || it == null || it < 100) toast("Enter valid X/Y and interval (100ms+)")
+            else { prefs.edit().putInt("tap_x",xx).putInt("tap_y",yy).putInt("tap_interval",it).apply(); toast("Tap settings saved") }
+        }, fullHeight(44))
+        tap.addView(button("OPEN ACCESSIBILITY SETTINGS", Color.WHITE) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, fullHeight(44))
+        tap.addView(button("START CRAZY TAP", neon) { prefs.edit().putBoolean("tap_enabled",true).apply(); toast("Enable KNOX Tap Service in Accessibility settings") }, fullHeight(44))
+        tap.addView(button("STOP CRAZY TAP", Color.rgb(255,90,90)) { prefs.edit().putBoolean("tap_enabled",false).apply(); toast("Crazy Tap stopped") }, fullHeight(44))
+        tap.addView(label("Requires the user to enable KNOX Tap Service. Use only where permitted by the game.", 10f, muted, false))
+        page.addView(tap, bottom(14))
 
-        page.addView(section("GAME TOOLS"))
-        val tools = card()
-        tools.addView(toolRow("01", "Crazy Tap", "Accessibility-based tap assistant — setup required", "IN DEVELOPMENT"))
-        tools.addView(separator())
-        tools.addView(toolRow("02", "Macro Recorder", "Record and replay touch sequences", "IN DEVELOPMENT"))
-        tools.addView(separator())
-        tools.addView(toolRow("03", "Crosshair Overlay", "Custom on-screen reticle", "IN DEVELOPMENT"))
-        tools.addView(separator())
-        tools.addView(toolRow("04", "FPS & Temperature", "Device telemetry where Android permits", "IN DEVELOPMENT"))
-        tools.addView(separator())
-        tools.addView(toolRow("05", "Floating Game Panel", "Quick-access overlay controls", "IN DEVELOPMENT"))
-        tools.addView(separator())
-        tools.addView(toolRow("06", "Sensitivity Notes", "Save your own game sensitivity profiles", "AVAILABLE SOON"))
-        page.addView(tools, marginBottom(16))
+        page.addView(section("OVERLAY TOOLS"))
+        val overlay = card()
+        overlay.addView(button("ENABLE CROSSHAIR", neon) { overlayAction("crosshair") }, fullHeight(46))
+        overlay.addView(button("OPEN FLOATING GAME PANEL", Color.WHITE) { overlayAction("panel") }, fullHeight(46))
+        overlay.addView(button("CLOSE ALL OVERLAYS", Color.rgb(255,90,90)) { stopService(Intent(this, OverlayService::class.java)); toast("Overlays closed") }, fullHeight(46))
+        overlay.addView(label("Overlay permission is required. Some games may block overlays.", 10f, muted, false))
+        page.addView(overlay, bottom(14))
 
-        val footer = label("BUILD 1.0.0  •  PRIVATE PROJECT\nSome advanced tools need Android permissions and device-specific testing.", 10f, muted, false)
-        footer.gravity = Gravity.CENTER
-        page.addView(footer)
+        page.addView(section("SENSITIVITY PROFILES"))
+        val profile = card()
+        val profileName = edit("Profile name", prefs.getString("profile_name","Free Fire") ?: "Free Fire")
+        val general = edit("General", prefs.getInt("sens_general",90).toString())
+        val redDot = edit("Red Dot", prefs.getInt("sens_red",85).toString())
+        val scope2 = edit("2x Scope", prefs.getInt("sens_2x",80).toString())
+        val scope4 = edit("4x Scope", prefs.getInt("sens_4x",75).toString())
+        profile.addView(profileName); profile.addView(general); profile.addView(redDot); profile.addView(scope2); profile.addView(scope4)
+        profile.addView(button("SAVE PROFILE", neon) {
+            val vals=listOf(general,redDot,scope2,scope4).map { it.text.toString().toIntOrNull() }
+            if (vals.any { it == null || it !in 0..200 }) toast("Sensitivity values must be 0–200")
+            else { prefs.edit().putString("profile_name",profileName.text.toString()).putInt("sens_general",vals[0]!!).putInt("sens_red",vals[1]!!).putInt("sens_2x",vals[2]!!).putInt("sens_4x",vals[3]!!).apply(); toast("Profile saved on this phone") }
+        }, fullHeight(44))
+        page.addView(profile, bottom(14))
+
+        page.addView(section("DEVICE & GAME SETTINGS"))
+        val settings = card()
+        settings.addView(setting("Battery optimization", "Open Android battery settings") { openSettings(Settings.ACTION_BATTERY_SAVER_SETTINGS) })
+        settings.addView(setting("Display", "Brightness and refresh options") { openSettings(Settings.ACTION_DISPLAY_SETTINGS) })
+        settings.addView(setting("Do Not Disturb", "Reduce interruptions") { openSettings(Settings.ACTION_ZEN_MODE_SETTINGS) })
+        page.addView(settings)
+        page.addView(label("Build 1.1 • Independent free implementation. Macro recording, key mapping and live FPS need separate device-level validation.", 10f, muted, false).apply { gravity=Gravity.CENTER; setPadding(0,dp(16),0,0) })
         setContentView(root)
     }
 
-    private fun launchGame(pkg: String) {
-        val intent = packageManager.getLaunchIntentForPackage(pkg)
-        if (intent != null) startActivity(intent) else Toast.makeText(this, "Game not found. Install it first.", Toast.LENGTH_SHORT).show()
+    private fun overlayAction(mode: String) {
+        if (!Settings.canDrawOverlays(this)) {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            toast("Allow display over other apps, then tap the tool again")
+            return
+        }
+        startService(Intent(this, OverlayService::class.java).putExtra("mode", mode))
     }
-
-    private fun openSettings(action: String) {
-        try { startActivity(Intent(action)) } catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
-    }
-
-    private fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-    private fun card() = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(16)); setBackground(
-            android.graphics.drawable.GradientDrawable().apply { setColor(panel); cornerRadius = dp(18).toFloat(); setStroke(dp(1), Color.rgb(37, 55, 35)) }
-        )
-    }
-    private fun label(text: String, size: Float, color: Int, bold: Boolean) = TextView(this).apply {
-        this.text = text; textSize = size; setTextColor(color); if (bold) setTypeface(null, Typeface.BOLD)
-    }
-    private fun section(text: String) = label(text, 12f, neon, true).apply { setPadding(dp(2), dp(2), 0, dp(10)) }
-    private fun separator() = View(this).apply { setBackgroundColor(Color.rgb(39, 51, 39)); layoutParams = LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(10); bottomMargin = dp(10) } }
-    private fun space(w: Int) = View(this).apply { layoutParams = LinearLayout.LayoutParams(w, 1) }
-    private fun marginBottom(v: Int) = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(v) }
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private fun actionButton(text: String, color: Int, action: () -> Unit) = TextView(this).apply {
-        this.text = text; gravity = Gravity.CENTER; textSize = 12f; setTypeface(null, Typeface.BOLD); setTextColor(if (color == neon) bg else neon)
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius = dp(12).toFloat() }
-        setOnClickListener { action() }
-    }
-
-    private fun settingRow(title: String, subtitle: String, button: String, action: () -> Unit): View {
-        val r = row(); val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        texts.addView(label(title, 15f, Color.WHITE, true)); texts.addView(label(subtitle, 11f, muted, false).apply { setPadding(0, dp(3), 0, 0) })
-        r.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-        r.addView(label(button, 11f, neon, true).apply { setPadding(dp(10), dp(8), dp(10), dp(8)); setOnClickListener { action() } })
-        return r
-    }
-
-    private fun toolRow(number: String, title: String, subtitle: String, status: String): View {
-        val r = row(); val num = label(number, 12f, neon, true).apply { gravity = Gravity.CENTER; background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.rgb(31, 47, 24)); cornerRadius = dp(9).toFloat() } }
-        r.addView(num, LinearLayout.LayoutParams(dp(38), dp(38)))
-        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
-        texts.addView(label(title, 14f, Color.WHITE, true)); texts.addView(label(subtitle, 10f, muted, false).apply { setPadding(0, dp(3), 0, 0) })
-        r.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-        r.addView(label(status, 9f, neon, true))
-        return r
-    }
+    private fun launchGame(pkg:String) { val i=packageManager.getLaunchIntentForPackage(pkg); if(i!=null) startActivity(i) else toast("Game not installed") }
+    private fun openSettings(action:String) { try { startActivity(Intent(action)) } catch (_:Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) } }
+    private fun row()=android.widget.LinearLayout(this).apply { orientation=android.widget.LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
+    private fun card()=android.widget.LinearLayout(this).apply { orientation=android.widget.LinearLayout.VERTICAL; setPadding(dp(14),dp(14),dp(14),dp(14)); background=shape(panel) }
+    private fun shape(color:Int)=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(16).toFloat(); setStroke(dp(1),Color.rgb(39,58,35)) }
+    private fun label(t:String,s:Float,c:Int,b:Boolean)=TextView(this).apply { text=t;textSize=s;setTextColor(c);if(b)setTypeface(null,Typeface.BOLD);setPadding(0,dp(4),0,dp(4)) }
+    private fun section(t:String)=label(t,12f,neon,true).apply { setPadding(dp(2),dp(5),0,dp(8)) }
+    private fun edit(hintText:String,value:String):EditText=EditText(this).apply { hint=hintText;setText(value);setTextColor(Color.WHITE);setHintTextColor(muted);textSize=14f;inputType=InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED; if(hintText=="Profile name")inputType=InputType.TYPE_CLASS_TEXT; setPadding(dp(10),0,dp(10),0); background=shape(Color.rgb(10,16,11)); layoutParams=android.widget.LinearLayout.LayoutParams(-1,dp(46)).apply { bottomMargin=dp(7) } }
+    private fun button(t:String,c:Int,action:()->Unit)=TextView(this).apply { text=t;gravity=Gravity.CENTER;textSize=12f;setTypeface(null,Typeface.BOLD);setTextColor(if(c==neon) bg else neon);background=shape(c);setOnClickListener{action()} }
+    private fun setting(t:String,sub:String,action:()->Unit):android.view.View { val r=row();val box=android.widget.LinearLayout(this).apply{orientation=android.widget.LinearLayout.VERTICAL};box.addView(label(t,14f,Color.WHITE,true));box.addView(label(sub,10f,muted,false));r.addView(box,android.widget.LinearLayout.LayoutParams(0,-2,1f));r.addView(label("OPEN",11f,neon,true).apply{setOnClickListener{action()}});return r }
+    private fun space(w:Int)=android.view.View(this).apply{layoutParams=android.widget.LinearLayout.LayoutParams(w,1)}
+    private fun bottom(v:Int)=android.widget.LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=dp(v)}
+    private fun fullHeight(h:Int)=android.widget.LinearLayout.LayoutParams(-1,dp(h)).apply{bottomMargin=dp(7)}
+    private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
+    private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_SHORT).show()
 }
