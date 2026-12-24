@@ -31,7 +31,7 @@ class KnoxTapAccessibilityService : AccessibilityService() {
     override fun onDestroy() { stopLoop(); super.onDestroy() }
 
     private fun syncState() {
-        val enabled = prefs.getBoolean("tap_enabled", false)
+        val enabled = prefs.getBoolean("tap_enabled", false) || prefs.getBoolean("macro_enabled", false)
         if (enabled && !running) { running = true; handler.post(tapLoop) }
         else if (!enabled && running) stopLoop()
     }
