@@ -4,4 +4,5 @@
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="50"
     android:canPerformGestures="true"
+    android:accessibilityFlags="flagRequestFilterKeyEvents"
     android:description="@string/knox_accessibility_description" />
