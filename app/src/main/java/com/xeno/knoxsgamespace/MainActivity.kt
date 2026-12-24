@@ -68,6 +68,40 @@ class MainActivity : Activity() {
         tap.addView(label("Requires the user to enable KNOX Tap Service. Use only where permitted by the game.", 10f, muted, false))
         page.addView(tap, bottom(14))
 
+        page.addView(section("MACRO PLAYBACK"))
+        val macro = card()
+        val points = EditText(this).apply {
+            hint = "X,Y;X,Y;X,Y (up to 30 points)"
+            setText(prefs.getString("macro_points", "540,1200;600,900;400,1000"))
+            setTextColor(Color.WHITE); setHintTextColor(muted); textSize=13f
+            inputType=InputType.TYPE_CLASS_TEXT
+            setPadding(dp(10),dp(8),dp(10),dp(8))
+            background=shape(Color.rgb(10,16,11))
+            layoutParams=android.widget.LinearLayout.LayoutParams(-1,dp(90)).apply { bottomMargin=dp(8) }
+        }
+        macro.addView(points)
+        macro.addView(label("Macro playback taps saved screen coordinates in order, then repeats. This is playback—not automatic recording. Accessibility permission required.",10f,muted,false))
+        macro.addView(button("SAVE MACRO POINTS", neon) {
+            val entries=points.text.toString().split(";")
+            val valid=entries.size in 1..30 && entries.all { item ->
+                val pair=item.trim().split(",")
+                pair.size==2 && pair[0].trim().toFloatOrNull()?.let { it>=0 }==true && pair[1].trim().toFloatOrNull()?.let { it>=0 }==true
+            }
+            if (!valid) toast("Use X,Y;X,Y format with 1–30 points")
+            else { prefs.edit().putString("macro_points",points.text.toString()).putInt("macro_index",0).apply(); toast("Macro points saved") }
+        },fullHeight(44))
+        macro.addView(button("START MACRO PLAYBACK", neon) {
+            if (!Settings.canDrawOverlays(this)) toast("Macro uses Accessibility; enable KNOX Tap Service below")
+            prefs.edit().putBoolean("tap_enabled",false).putBoolean("macro_enabled",true).putInt("macro_index",0).apply()
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            toast("Enable KNOX Tap Service, then return")
+        },fullHeight(44))
+        macro.addView(button("STOP MACRO / CRAZY TAP", Color.rgb(255,90,90)) {
+            prefs.edit().putBoolean("macro_enabled",false).putBoolean("tap_enabled",false).apply()
+            toast("Automation stopped")
+        },fullHeight(44))
+        page.addView(macro,bottom(14))
+
         page.addView(section("OVERLAY TOOLS"))
         val overlay = card()
         overlay.addView(button("ENABLE CROSSHAIR", neon) { overlayAction("crosshair") }, fullHeight(46))
