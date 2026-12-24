@@ -66,6 +66,16 @@ public class MainActivity extends Activity {
         Button lock=btn("Screen Off / Lock Now");lock.setOnClickListener(v->lockScreenNow());tools.addView(lock);
 
 
+
+        LinearLayout permissions=card("Permission Center","Only grant permissions for tools you choose to use. Android will show its own system screens.");
+        Button overlayPerm=btn("Display over other apps");overlayPerm.setOnClickListener(v->openSetting(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));permissions.addView(overlayPerm);
+        Button writePerm=btn("Modify system settings");writePerm.setOnClickListener(v->openSetting(Settings.ACTION_MANAGE_WRITE_SETTINGS));permissions.addView(writePerm);
+        Button dndPerm=btn("Do Not Disturb access");dndPerm.setOnClickListener(v->openSetting(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));permissions.addView(dndPerm);
+        Button usagePerm=btn("Usage access");usagePerm.setOnClickListener(v->openSetting(Settings.ACTION_USAGE_ACCESS_SETTINGS));permissions.addView(usagePerm);
+        Button accessPerm=btn("Accessibility services");accessPerm.setOnClickListener(v->openSetting(Settings.ACTION_ACCESSIBILITY_SETTINGS));permissions.addView(accessPerm);
+        Button batteryPerm=btn("Battery optimization settings");batteryPerm.setOnClickListener(v->openSetting("android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS"));permissions.addView(batteryPerm);
+        Button capturePerm=btn("Screen capture permission");capturePerm.setOnClickListener(v->{try{android.media.projection.MediaProjectionManager pm=(android.media.projection.MediaProjectionManager)getSystemService(MEDIA_PROJECTION_SERVICE);startActivityForResult(pm.createScreenCaptureIntent(),77);}catch(Exception e){toast("Screen capture unavailable: "+e.getMessage());}});permissions.addView(capturePerm);
+        Button notifPerm=btn("Notification permission");notifPerm.setOnClickListener(v->{if(android.os.Build.VERSION.SDK_INT>=33)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},78);else toast("Notification runtime permission is not required on this Android version");});permissions.addView(notifPerm);
         LinearLayout cross=card("Crosshair Overlay","A simple screen overlay. Requires permission; does not interact with game controls.");
         Button crossOn=btn("Enable Crosshair");
         crossOn.setOnClickListener(v->{if(!Settings.canDrawOverlays(this)){startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));toast("Allow Display over other apps, then enable it again");}
@@ -85,6 +95,7 @@ public class MainActivity extends Activity {
             i.putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,"Allow Knox's Game Space to lock the screen when you tap Screen Off.");
             startActivity(i);}
     }
+    void openSetting(String action){try{Intent i=new Intent(action);i.setData(Uri.parse("package:"+getPackageName()));startActivity(i);}catch(Exception e){try{startActivity(new Intent(action));}catch(Exception ex){toast("This setting is unavailable on this device");}}}
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     void tick(){if(!timerRun)return;long e=timerBase+SystemClock.elapsedRealtime()-timerStart;long s=e/1000;
         timerText.setText(String.format(Locale.US,"%02d:%02d:%02d",s/3600,(s/60)%60,s%60));handler.postDelayed(this::tick,500);}
