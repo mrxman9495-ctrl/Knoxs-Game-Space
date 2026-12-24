@@ -86,3 +86,33 @@ Use these statuses only after checking the current source:
 6. Extras: Free Fire sensitivity profiles, sound effects/equalizer, stopwatch.
 
 **Build policy:** APK build intentionally skipped. This document is a static APK inventory, not a completed Knox's implementation or test report.
+
+
+## Current Knox's repository comparison (source inspection on 2026-12-24)
+
+Inspected the current `MainActivity.java`, `FloatingService.java` and `AndroidManifest.xml` in the Knox's repository. These are source-presence findings only; no APK build or device test was run.
+
+### Present in current Knox source
+- Game library: lists launcher apps, search, launch, favourites.
+- Device monitor: battery percentage/temperature, RAM and storage.
+- Ping test: runs a ping to 1.1.1.1 (network/environment dependent).
+- Floating panel: movable launcher bubble; panel has music volume and screen brightness sliders.
+- Local sensitivity profile: General, Red Dot, 2x, 4x, Sniper and Free Look values saved locally; user must enter values in-game.
+- Session stopwatch / launch count.
+- Do Not Disturb toggle (requires notification-policy access).
+- Keep-screen-on toggle.
+- Profile backup export/import.
+
+### Not found in the inspected Knox source yet
+- Macro recorder, macro editor and macro playback.
+- Crosshair overlay.
+- Magnifier / screen capture modes.
+- Key mapping and controller/input converter (joystick, virtual mouse, free look, swipe, scroll, long press).
+- FPS and temperature graphs / touch statistics.
+- Process Info, Clear Memory and Performance Booster.
+- Screen Off and Screen Management tools.
+- Sound Effects / Equalizer.
+- Dedicated plugin dashboard and per-plugin settings.
+
+### Status warning
+“Not found” means absent from the three inspected current source files, not a claim that no code exists anywhere else in the repository. Recheck the complete repository tree before implementation. The existing Knox features above are also not yet build/device verified.
