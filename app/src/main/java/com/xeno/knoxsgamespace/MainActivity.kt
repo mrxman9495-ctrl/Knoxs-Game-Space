@@ -106,6 +106,10 @@ class MainActivity : Activity() {
         val overlay = card()
         overlay.addView(button("ENABLE CROSSHAIR", neon) { overlayAction("crosshair") }, fullHeight(46))
         overlay.addView(button("OPEN FLOATING GAME PANEL", Color.WHITE) { overlayAction("panel") }, fullHeight(46))
+        overlay.addView(button("ANDROID SCREEN MAGNIFIER SETTINGS", Color.WHITE) {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            toast("Open Visibility enhancements / Magnification in Android settings")
+        }, fullHeight(46))
         overlay.addView(button("CLOSE ALL OVERLAYS", Color.rgb(255,90,90)) { stopService(Intent(this, OverlayService::class.java)); toast("Overlays closed") }, fullHeight(46))
         overlay.addView(label("Overlay permission is required. Some games may block overlays.", 10f, muted, false))
         page.addView(overlay, bottom(14))
@@ -124,6 +128,14 @@ class MainActivity : Activity() {
             else { prefs.edit().putString("profile_name",profileName.text.toString()).putInt("sens_general",vals[0]!!).putInt("sens_red",vals[1]!!).putInt("sens_2x",vals[2]!!).putInt("sens_4x",vals[3]!!).apply(); toast("Profile saved on this phone") }
         }, fullHeight(44))
         page.addView(profile, bottom(14))
+
+        page.addView(section("LIVE DEVICE MONITOR"))
+        val monitor = card()
+        monitor.addView(label("Battery temperature, Android thermal state and available RAM.", 11f, muted, false))
+        monitor.addView(button("OPEN DEVICE MONITOR", neon) {
+            startActivity(Intent(this, DeviceMonitorActivity::class.java))
+        }, fullHeight(44))
+        page.addView(monitor, bottom(14))
 
         page.addView(section("DEVICE & GAME SETTINGS"))
         val settings = card()
