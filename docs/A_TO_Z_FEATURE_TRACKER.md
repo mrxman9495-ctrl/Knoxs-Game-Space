@@ -11,14 +11,14 @@ The scan found references/modules for Crazy Tap, Macro Recorder, Crosshair, Magn
 | Free Fire / FF MAX launch | Implemented | Launch intent; app must be installed |
 | Crazy Tap | Basic implemented | Accessibility gesture; user enables service; coordinates are screen-specific; game policy compatibility |
 | Macro playback | Basic implemented | Manual X,Y sequence (up to 30), repeats at interval |
-| Macro recording | Not implemented | Ordinary Android app cannot silently read other apps' touch coordinates; needs a safe user-driven recording/overlay approach |
+| Macro recording | Not implemented | Android does not provide ordinary apps a safe general-purpose way to capture another game's touch coordinates; manual coordinate sequence playback is available |
 | Crosshair | Basic implemented | Centered overlay; game may hide/block it |
 | Floating panel | Basic implemented | Stop tap + close; further controls planned |
 | Sensitivity profile | Local save implemented | Values are notes/settings; app cannot inject game sensitivity settings |
-| Magnifier | Not implemented | Need screen capture/magnification permission workflow; cannot promise universal game compatibility |
+| Magnifier | Android settings shortcut | Opens Accessibility settings so the user can enable system Magnification; no private screen capture or game lens is claimed |
 | Key mapping | Not implemented | Requires game/device-specific input strategy; arbitrary remapping not universally available |
-| FPS/GPU telemetry | Not implemented | Android doesn't expose dependable per-game FPS/GPU data to normal apps across devices |
-| Temperature | Not implemented | Sensor access varies by phone; need device validation |
+| FPS/GPU telemetry | Not available generically | Android does not expose dependable per-game FPS/GPU telemetry to ordinary apps across devices |
+| Temperature / device monitor | Basic implemented | Reads battery temperature, battery level/status, Android thermal severity and available/total RAM; battery temperature is not CPU/GPU temperature |
 | Shizuku integration | Not implemented | Optional privileged helper may expand device-specific functions, not guaranteed |
 | Game launch / Android settings shortcuts | Implemented | Uses Android intents |
 | Ads/VIP/subscription | Intentionally absent | Knox app remains free; no GG license bypass |
