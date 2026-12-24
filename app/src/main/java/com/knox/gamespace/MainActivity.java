@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
         keep.setOnCheckedChangeListener((c,on)->{if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});tools.addView(keep);
         Button exp=btn("Export Profile Backup");exp.setOnClickListener(v->exportBackup());tools.addView(exp);
         Button imp=btn("Import Profile Backup");imp.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");startActivityForResult(i,42);});tools.addView(imp);
+        Button lock=btn("Screen Off / Lock Now");lock.setOnClickListener(v->lockScreenNow());tools.addView(lock);
 
 
         LinearLayout cross=card("Crosshair Overlay","A simple screen overlay. Requires permission; does not interact with game controls.");
@@ -73,6 +74,16 @@ public class MainActivity extends Activity {
         Button crossOff=btn("Disable Crosshair");crossOff.setOnClickListener(v->{Intent ci=new Intent(this,CrosshairService.class);ci.setAction(CrosshairService.ACTION_STOP);startService(ci);toast("Crosshair disabled");});cross.addView(crossOff);
         root.addView(tv("Crosshair is visual only. No recoil, aim assist, auto-tap or game-memory modification.",12,Color.rgb(159,216,184),false));
         root.addView(tv("No macro · No auto-tap · No recoil\nBan-safe design by XENO Technology",12,Color.rgb(159,216,184),false));
+    }
+
+    void lockScreenNow(){
+        android.app.admin.DevicePolicyManager dpm=(android.app.admin.DevicePolicyManager)getSystemService(DEVICE_POLICY_SERVICE);
+        ComponentName admin=new ComponentName(this,KnoxAdminReceiver.class);
+        if(dpm.isAdminActive(admin)){try{dpm.lockNow();}catch(SecurityException e){toast("Device Admin permission required");}}
+        else{Intent i=new Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+            i.putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN,admin);
+            i.putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,"Allow Knox's Game Space to lock the screen when you tap Screen Off.");
+            startActivity(i);}
     }
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     void tick(){if(!timerRun)return;long e=timerBase+SystemClock.elapsedRealtime()-timerStart;long s=e/1000;
