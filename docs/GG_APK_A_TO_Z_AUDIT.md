@@ -122,3 +122,7 @@ Inspected the current `MainActivity.java`, `FloatingService.java` and `AndroidMa
 A visual-only crosshair overlay service was added to Knox's source. It uses Android's application-overlay permission and draws a centered green reticle. It is non-touchable and does not automate input, modify game memory, control recoil, or provide aim assistance.
 
 The MainActivity now exposes Enable/Disable Crosshair controls. The manifest declares the service. This is source implementation only: compilation and device behavior have not yet been verified. Remaining modules listed above are still pending; do not treat the app as a complete GG Game Space replacement yet.
+
+
+## Additional system tool — Screen Off
+A Device Admin receiver and explicit user-consent activation flow were added. Once the user activates the administrator in Android's system dialog, the Screen Off button calls DevicePolicyManager.lockNow(). The user can deactivate the administrator from Android settings. Source-only change; not build/device tested.
