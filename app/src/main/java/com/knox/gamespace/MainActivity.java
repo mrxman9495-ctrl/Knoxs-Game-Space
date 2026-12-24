@@ -64,7 +64,15 @@ public class MainActivity extends Activity {
         Button exp=btn("Export Profile Backup");exp.setOnClickListener(v->exportBackup());tools.addView(exp);
         Button imp=btn("Import Profile Backup");imp.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");startActivityForResult(i,42);});tools.addView(imp);
 
-        root.addView(tv("No macro · No auto-tap · No crosshair · No recoil\nBan-safe design by XENO Technology",12,Color.rgb(159,216,184),false));
+
+        LinearLayout cross=card("Crosshair Overlay","A simple screen overlay. Requires permission; does not interact with game controls.");
+        Button crossOn=btn("Enable Crosshair");
+        crossOn.setOnClickListener(v->{if(!Settings.canDrawOverlays(this)){startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));toast("Allow Display over other apps, then enable it again");}
+            else{Intent ci=new Intent(this,CrosshairService.class);ci.setAction(CrosshairService.ACTION_START);startService(ci);toast("Crosshair overlay enabled");}});
+        cross.addView(crossOn);
+        Button crossOff=btn("Disable Crosshair");crossOff.setOnClickListener(v->{Intent ci=new Intent(this,CrosshairService.class);ci.setAction(CrosshairService.ACTION_STOP);startService(ci);toast("Crosshair disabled");});cross.addView(crossOff);
+        root.addView(tv("Crosshair is visual only. No recoil, aim assist, auto-tap or game-memory modification.",12,Color.rgb(159,216,184),false));
+        root.addView(tv("No macro · No auto-tap · No recoil\nBan-safe design by XENO Technology",12,Color.rgb(159,216,184),false));
     }
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     void tick(){if(!timerRun)return;long e=timerBase+SystemClock.elapsedRealtime()-timerStart;long s=e/1000;
