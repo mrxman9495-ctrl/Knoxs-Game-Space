@@ -42,7 +42,14 @@ class OverlayService : Service() {
         val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(12,10,12,10); background=GradientDrawable().apply{setColor(Color.argb(230,10,18,11));cornerRadius=22f;setStroke(2,Color.GREEN)} }
         val title=TextView(this).apply{text="KNOX • GAME PANEL";setTextColor(Color.GREEN);textSize=12f;setTypeface(null,Typeface.BOLD);gravity=Gravity.CENTER}
         panel.addView(title)
-        val stop=TextView(this).apply{text="STOP CRAZY TAP";setTextColor(Color.WHITE);textSize=12f;gravity=Gravity.CENTER;setPadding(8,12,8,12);setOnClickListener{getSharedPreferences("knox_tools",MODE_PRIVATE).edit().putBoolean("tap_enabled",false).apply()}}
+        val prefs=getSharedPreferences("knox_tools",MODE_PRIVATE)
+        val startMacro=TextView(this).apply{text="START SAVED MACRO";setTextColor(Color.WHITE);textSize=12f;gravity=Gravity.CENTER;setPadding(8,12,8,12);setOnClickListener{
+            prefs.edit().putBoolean("tap_enabled",false).putBoolean("macro_enabled",true).putInt("macro_index",0).apply()
+        }}
+        panel.addView(startMacro)
+        val stop=TextView(this).apply{text="STOP ALL AUTOMATION";setTextColor(Color.WHITE);textSize=12f;gravity=Gravity.CENTER;setPadding(8,12,8,12);setOnClickListener{
+            prefs.edit().putBoolean("tap_enabled",false).putBoolean("macro_enabled",false).apply()
+        }}
         panel.addView(stop)
         val close=TextView(this).apply{text="CLOSE PANEL";setTextColor(Color.GREEN);textSize=12f;gravity=Gravity.CENTER;setPadding(8,8,8,8);setOnClickListener{stopSelf()}}
         panel.addView(close)
