@@ -126,3 +126,7 @@ The MainActivity now exposes Enable/Disable Crosshair controls. The manifest dec
 
 ## Additional system tool — Screen Off
 A Device Admin receiver and explicit user-consent activation flow were added. Once the user activates the administrator in Android's system dialog, the Screen Off button calls DevicePolicyManager.lockNow(). The user can deactivate the administrator from Android settings. Source-only change; not build/device tested.
+
+
+## Permission Center implementation — 2026-12-24
+Added an in-app Permission Center with system-setting shortcuts for overlay, modify system settings, DND access, usage access, accessibility settings, and battery optimization settings. Added user-initiated MediaProjection consent request and Android 13+ notification runtime permission request. This is a permission launcher/consent entry point, not proof that every permission is granted or that the dependent features are implemented. Accessibility and screen capture require their own service implementations before they can power advanced game tools. No permissions are silently enabled.
