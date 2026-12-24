@@ -5,6 +5,7 @@ import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 
 class KnoxTapAccessibilityService : AccessibilityService() {
@@ -47,6 +48,23 @@ class KnoxTapAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) { syncState() }
     override fun onInterrupt() { stopLoop() }
     override fun onDestroy() { stopLoop(); super.onDestroy() }
+
+
+    // Optional hardware-key mapping: Volume Up triggers one saved on-screen tap.
+    // It is only active after the user explicitly enables it in the app.
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (!prefs.getBoolean("keymap_enabled", false)) return super.onKeyEvent(event)
+        val mappedKey = prefs.getInt("keymap_key", KeyEvent.KEYCODE_VOLUME_UP)
+        if (event.keyCode != mappedKey) return super.onKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            val x = prefs.getInt("keymap_x", 540).toFloat()
+            val y = prefs.getInt("keymap_y", 1200).toFloat()
+            val path = Path().apply { moveTo(x, y) }
+            val stroke = GestureDescription.StrokeDescription(path, 0, 55)
+            dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+        }
+        return true
+    }
 
     private fun syncState() {
         val enabled = prefs.getBoolean("tap_enabled", false) || prefs.getBoolean("macro_enabled", false)
