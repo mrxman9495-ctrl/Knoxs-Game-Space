@@ -13,14 +13,32 @@ class KnoxTapAccessibilityService : AccessibilityService() {
     private val prefs by lazy { getSharedPreferences("knox_tools", MODE_PRIVATE) }
     private val tapLoop = object : Runnable {
         override fun run() {
-            if (!prefs.getBoolean("tap_enabled", false)) { running = false; return }
-            val x = prefs.getInt("tap_x", 540).toFloat()
-            val y = prefs.getInt("tap_y", 1200).toFloat()
+            val tapEnabled = prefs.getBoolean("tap_enabled", false)
+            val macroEnabled = prefs.getBoolean("macro_enabled", false)
+            if (!tapEnabled && !macroEnabled) { running = false; return }
             val interval = prefs.getInt("tap_interval", 500).coerceAtLeast(100).toLong()
-            val path = Path().apply { moveTo(x, y) }
+            val points = if (macroEnabled) {
+                prefs.getString("macro_points", "540,1200;600,900;400,1000").orEmpty()
+                    .split(";").mapNotNull { item ->
+                        val pair = item.trim().split(",")
+                        if (pair.size != 2) null else {
+                            val px = pair[0].trim().toFloatOrNull()
+                            val py = pair[1].trim().toFloatOrNull()
+                            if (px == null || py == null || px < 0 || py < 0) null else px to py
+                        }
+                    }.take(30)
+            } else listOf(prefs.getInt("tap_x", 540).toFloat() to prefs.getInt("tap_y", 1200).toFloat())
+            if (points.isEmpty()) {
+                prefs.edit().putBoolean("macro_enabled", false).apply()
+                running = false
+                return
+            }
+            val index = prefs.getInt("macro_index", 0) % points.size
+            val point = points[index]
+            prefs.edit().putInt("macro_index", (index + 1) % points.size).apply()
+            val path = Path().apply { moveTo(point.first, point.second) }
             val stroke = GestureDescription.StrokeDescription(path, 0, 55)
-            val gesture = GestureDescription.Builder().addStroke(stroke).build()
-            dispatchGesture(gesture, null, null)
+            dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
             handler.postDelayed(this, interval)
         }
     }
