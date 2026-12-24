@@ -129,6 +129,29 @@ class MainActivity : Activity() {
         }, fullHeight(44))
         page.addView(profile, bottom(14))
 
+        page.addView(section("HARDWARE KEY MAPPING"))
+        val keymap = card()
+        val keyX = edit("Mapped tap X", prefs.getInt("keymap_x", 540).toString())
+        val keyY = edit("Mapped tap Y", prefs.getInt("keymap_y", 1200).toString())
+        keymap.addView(label("Volume Up triggers a tap at the saved coordinates while this option is enabled. This intercepts Volume Up, so disable it to restore normal volume control.", 10f, muted, false))
+        keymap.addView(keyX); keymap.addView(keyY)
+        keymap.addView(button("SAVE KEY MAPPING", neon) {
+            val xx = keyX.text.toString().toIntOrNull()
+            val yy = keyY.text.toString().toIntOrNull()
+            if (xx == null || yy == null || xx < 0 || yy < 0) toast("Enter valid screen coordinates")
+            else {
+                prefs.edit().putInt("keymap_x", xx).putInt("keymap_y", yy).apply()
+                toast("Volume Up mapping saved")
+            }
+        }, fullHeight(44))
+        keymap.addView(button(if (prefs.getBoolean("keymap_enabled", false)) "DISABLE VOLUME UP MAPPING" else "ENABLE VOLUME UP MAPPING", Color.WHITE) {
+            val enabled = !prefs.getBoolean("keymap_enabled", false)
+            prefs.edit().putBoolean("keymap_enabled", enabled).apply()
+            toast(if (enabled) "Mapping enabled. Enable KNOX Tap Service." else "Mapping disabled")
+            render()
+        }, fullHeight(44))
+        page.addView(keymap, bottom(14))
+
         page.addView(section("LIVE DEVICE MONITOR"))
         val monitor = card()
         monitor.addView(label("Battery temperature, Android thermal state and available RAM.", 11f, muted, false))
