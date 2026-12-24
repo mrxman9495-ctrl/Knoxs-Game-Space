@@ -1,4 +1,1 @@
-<resources>
-    <string name="app_name">KNOX'S GAME SPACE</string>
-    <string name="knox_accessibility_description">Runs user-configured tap gestures when explicitly enabled by the user.</string>
-</resources>
+<resources><string name="app_name">Knox\'s Game Space</string></resources>
