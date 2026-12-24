@@ -116,3 +116,9 @@ Inspected the current `MainActivity.java`, `FloatingService.java` and `AndroidMa
 
 ### Status warning
 “Not found” means absent from the three inspected current source files, not a claim that no code exists anywhere else in the repository. Recheck the complete repository tree before implementation. The existing Knox features above are also not yet build/device verified.
+
+
+## Implementation update — 2026-12-24
+A visual-only crosshair overlay service was added to Knox's source. It uses Android's application-overlay permission and draws a centered green reticle. It is non-touchable and does not automate input, modify game memory, control recoil, or provide aim assistance.
+
+The MainActivity now exposes Enable/Disable Crosshair controls. The manifest declares the service. This is source implementation only: compilation and device behavior have not yet been verified. Remaining modules listed above are still pending; do not treat the app as a complete GG Game Space replacement yet.
