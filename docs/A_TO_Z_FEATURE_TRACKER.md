@@ -24,11 +24,10 @@ The scan found references/modules for Crazy Tap, Macro Recorder, Crosshair, Magn
 | Ads/VIP/subscription | Intentionally absent | Knox app remains free; no GG license bypass |
 
 ## Build and testing
-GitHub Actions workflow builds a debug APK. A successful CI run is not the same as device testing. Before calling this release complete, verify:
-1. GitHub Actions build passes.
+APK build has intentionally been left unrun at the user's request. The GitHub Actions workflow is manual-only (`workflow_dispatch`); source pushes do not start an APK build. A successful CI run would still not be the same as device testing. Before calling this release complete, verify:
 2. Install and launch on Samsung Galaxy A07 / Android 17.
 3. Overlay permission flow and crosshair/panel open-close.
-4. Accessibility service enable/disable, Crazy Tap start/stop, macro playback.
+4. Accessibility service enable/disable, Crazy Tap start/stop, macro playback and optional Volume Up mapping.
 5. FF and FF MAX launch, profile persistence, app restart.
 6. Check Android logcat for crashes and service lifecycle issues.
 
@@ -37,6 +36,9 @@ GitHub Actions workflow builds a debug APK. A successful CI run is not the same 
 - Package: `com.xeno.knoxsgamespace`
 - Crazy Tap and manual macro playback through AccessibilityService
 - Crosshair and floating panel through OverlayService
+- Optional Volume Up hardware-key mapping to one configured screen coordinate (Accessibility key filtering)
+- Device monitor: battery level/temperature, Android thermal severity, available/total RAM
+- System Magnification settings shortcut
 - Local sensitivity profiles via SharedPreferences
 - No ads, billing, VIP gate or subscription
 
