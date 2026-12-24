@@ -6,6 +6,7 @@
 - Native Kotlin Android app and custom KNOX launcher icon.
 - One-tap launch for Free Fire and Free Fire MAX.
 - **Crazy Tap:** user-configured X/Y coordinates and interval, dispatched through Android AccessibilityService after the user explicitly enables the service and starts tapping.
+- **Macro Playback (basic):** save a list of screen points (`X,Y;X,Y;...`, up to 30) and replay them repeatedly at the configured interval using the accessibility gesture API. This is macro playback, not automatic recording of touches in other apps.
 - **Crosshair overlay:** a simple centered reticle using Android's display-over-other-apps permission.
 - **Floating game panel:** overlay with a stop-tap control and close action.
 - **Sensitivity profiles:** save local General, Red Dot, 2x and 4x values on the device.
@@ -13,7 +14,7 @@
 - No ads SDK, billing, VIP lock, subscription or analytics SDK.
 
 ## Not yet implemented / limitations
-- Macro Recorder: not implemented. Android does not let an ordinary app silently capture every touch in another app; a safe implementation needs a user-controlled recording method and compatibility testing.
+- Macro Recorder / record-from-game: not implemented. Current macro tool only replays manually entered coordinates; Android does not let an ordinary app silently capture every touch in another app. A user-controlled recording workflow and compatibility testing are still needed.
 - Key Mapping: not implemented. Reliable mapping of arbitrary game controls is device/game dependent and may require privileged input APIs.
 - Live FPS/GPU telemetry: not implemented. Android does not expose reliable per-game FPS/GPU telemetry to ordinary apps on every device.
 - Temperature display: not implemented yet; supported thermal sensors vary by device.
