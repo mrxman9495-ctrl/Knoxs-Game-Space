@@ -12,3 +12,7 @@ Crosshair overlay (visual-only) is included. No recoil control, aim assist, auto
 - Build/device verification: not performed in this update. Source changes are committed only; no APK build was run.
 
 - Screen Off uses Android Device Admin and requires the user to approve the system activation screen. It locks the device; it does not secretly turn off the display.
+
+
+## Permission Center
+The app includes shortcuts to Android's system permission screens for overlays, write system settings, Do Not Disturb, usage access, accessibility, battery optimization, screen capture consent, and notifications. These are optional and feature-specific. Opening a settings screen does not mean permission has been granted. Screen capture consent is per session and is not stored as a permanent grant.
