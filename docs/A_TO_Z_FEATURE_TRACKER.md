@@ -16,7 +16,7 @@ The scan found references/modules for Crazy Tap, Macro Recorder, Crosshair, Magn
 | Floating panel | Basic implemented | Stop tap + close; further controls planned |
 | Sensitivity profile | Local save implemented | Values are notes/settings; app cannot inject game sensitivity settings |
 | Magnifier | Android settings shortcut | Opens Accessibility settings so the user can enable system Magnification; no private screen capture or game lens is claimed |
-| Key mapping | Not implemented | Requires game/device-specific input strategy; arbitrary remapping not universally available |
+| Key mapping | Basic implemented | Optional Volume Up hardware-key-to-screen-tap mapping through AccessibilityService; intercepts Volume Up while enabled and requires user-enabled service |
 | FPS/GPU telemetry | Not available generically | Android does not expose dependable per-game FPS/GPU telemetry to ordinary apps across devices |
 | Temperature / device monitor | Basic implemented | Reads battery temperature, battery level/status, Android thermal severity and available/total RAM; battery temperature is not CPU/GPU temperature |
 | Shizuku integration | Not implemented | Optional privileged helper may expand device-specific functions, not guaranteed |
