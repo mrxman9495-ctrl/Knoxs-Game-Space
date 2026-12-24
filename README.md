@@ -7,6 +7,8 @@ Crosshair overlay (visual-only) is included. No recoil control, aim assist, auto
 
 
 ## Current feature status
-- Implemented in source: launcher game library/search/favourites, device monitor, ping test, local sensitivity notes, session timer, DND shortcut, keep-screen-on, profile backup/import, floating volume/brightness panel, visual-only crosshair overlay.
+- Implemented in source: launcher game library/search/favourites, device monitor, ping test, local sensitivity notes, session timer, DND shortcut, keep-screen-on, profile backup/import, floating volume/brightness panel, visual-only crosshair overlay, user-authorized Device Admin screen lock.
 - Not implemented yet: GG-style macro recorder/editor/playback, key mapping/controller conversion, screen magnifier modes, FPS/touch telemetry graphs, sound equalizer, full performance booster, and advanced screen-management tools.
 - Build/device verification: not performed in this update. Source changes are committed only; no APK build was run.
+
+- Screen Off uses Android Device Admin and requires the user to approve the system activation screen. It locks the device; it does not secretly turn off the display.
