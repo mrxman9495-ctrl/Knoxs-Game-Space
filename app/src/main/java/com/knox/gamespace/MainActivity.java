@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
         monitor.setText("Battery: "+(level*100/Math.max(1,scale))+"%   Temp: "+(temp/10f)+"°C\nRAM free: "+(mi.availMem/1048576)+" MB / "+(mi.totalMem/1048576)+" MB\nStorage free: "+(st.getAvailableBytes()/1073741824)+" GB");
         handler.postDelayed(this::refreshMonitor,5000);}
     void pingTest(){pingText.setText("Pinging...");new Thread(()->{long t0=System.currentTimeMillis();String out;
-        try{Process p=Runtime.getRuntime().exec(new String[]{"ping","-c","3","1.1.1.1"});BufferedReader r=new BufferedReader(new InputStreamReader(p.getInputStream()));String line,last="";
+        try{java.lang.Process p=Runtime.getRuntime().exec(new String[]{"ping","-c","3","1.1.1.1"});BufferedReader r=new BufferedReader(new InputStreamReader(p.getInputStream()));String line,last="";
             while((line=r.readLine())!=null)last=line;p.waitFor();out=last.contains("rtt")||last.contains("round-trip")?last:("Done in "+(System.currentTimeMillis()-t0)+" ms");}
         catch(Exception e){out="Ping failed: "+e.getMessage();}
         String f=out;runOnUiThread(()->pingText.setText(f));}).start();}
