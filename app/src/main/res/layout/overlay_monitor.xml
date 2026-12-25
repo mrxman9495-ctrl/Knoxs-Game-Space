@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:orientation="vertical" android:background="#CC000000"
+    android:padding="8dp">
+    <TextView android:id="@+id/tvFps"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#00FF41" android:textSize="11sp" android:text="FPS: --"/>
+    <TextView android:id="@+id/tvCpu"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#FFFF00" android:textSize="11sp" android:text="CPU: --"/>
+    <TextView android:id="@+id/tvRam"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#00FFFF" android:textSize="11sp" android:text="RAM: --"/>
+    <TextView android:id="@+id/tvBattery"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#FFAA00" android:textSize="11sp" android:text="Battery: --"/>
+    <TextView android:id="@+id/tvTemp"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#FF6666" android:textSize="11sp" android:text="Temp: --"/>
+</LinearLayout>
