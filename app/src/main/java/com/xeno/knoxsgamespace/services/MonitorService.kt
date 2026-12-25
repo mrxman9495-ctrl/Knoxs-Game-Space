@@ -23,20 +23,15 @@ import com.xeno.knoxsgamespace.engine.FpsReader
 import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
-/**
- * Floating performance monitor.
- * Shows:
- *   - Estimated FPS (app frame cadence) — labelled "EST"
- *   - SurfaceFlinger frame cadence if root is available — labelled "SF"
- *   - CPU usage % (or "Unavailable")
- *   - RAM used/total
- *   - Battery % and temperature
- *
- * SurfaceFlinger reads are performed off the main thread because su/dumpsys
- * can block. The estimate is this process's frame cadence, not game FPS.
- */
 class MonitorService : Service() {
+
+    companion object {
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+    }
 
     private lateinit var wm: WindowManager
     private var monitorView: View? = null
@@ -55,22 +50,27 @@ class MonitorService : Service() {
     private val ticker = object : Runnable {
         override fun run() {
             if (destroyed) return
-            worker.execute {
-                val snapshot = deviceMonitor.snapshot()
-                val estimatedFps = fpsReader.current()
-                val surfaceFlingerFps = fpsReader.readSurfaceFlingerFps()
-                mainHandler.post {
-                    if (!destroyed && monitorView != null) {
-                        render(snapshot, estimatedFps, surfaceFlingerFps)
+            try {
+                worker.execute {
+                    val snapshot = deviceMonitor.snapshot()
+                    val estimatedFps = fpsReader.current()
+                    val surfaceFlingerFps = fpsReader.readSurfaceFlingerFps()
+                    mainHandler.post {
+                        if (!destroyed && monitorView != null) {
+                            render(snapshot, estimatedFps, surfaceFlingerFps)
+                        }
                     }
                 }
+            } catch (_: RejectedExecutionException) {
+                return
             }
-            mainHandler.postDelayed(this, 1000)
+            mainHandler.postDelayed(this, 1000L)
         }
     }
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         startForeground(Constants.NOTIF_ID_MONITOR, buildNotification())
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
@@ -125,64 +125,46 @@ class MonitorService : Service() {
         }
     }
 
-    private fun render(
-        snapshot: DeviceMonitor.DeviceSnapshot,
-        estimatedFps: Int,
-        surfaceFlingerFps: Int
-    ) {
+    private fun render(snapshot: DeviceMonitor.DeviceSnapshot, estimatedFps: Int, surfaceFlingerFps: Int) {
         tvFps.text = if (surfaceFlingerFps >= 0) {
             "SF: $surfaceFlingerFps  EST: $estimatedFps"
         } else {
             "FPS EST: $estimatedFps  SF: Unavailable"
         }
-        tvCpu.text = if (snapshot.cpuUsagePercent >= 0) {
-            "CPU: ${snapshot.cpuUsagePercent}%"
-        } else {
-            "CPU: Unavailable"
-        }
+        tvCpu.text = if (snapshot.cpuUsagePercent >= 0) "CPU: ${snapshot.cpuUsagePercent}%" else "CPU: Unavailable"
         tvRam.text = if (snapshot.ramTotalMb > 0 && snapshot.ramUsedMb >= 0) {
             "RAM: ${snapshot.ramUsedMb}/${snapshot.ramTotalMb} MB"
-        } else {
-            "RAM: Unavailable"
-        }
-        tvBattery.text = if (snapshot.batteryPercent >= 0) {
-            "Battery: ${snapshot.batteryPercent}%"
-        } else {
-            "Battery: Unavailable"
-        }
+        } else "RAM: Unavailable"
+        tvBattery.text = if (snapshot.batteryPercent >= 0) "Battery: ${snapshot.batteryPercent}%" else "Battery: Unavailable"
         tvTemp.text = if (snapshot.batteryTempC >= 0f) {
             "Battery Temp: ${String.format(Locale.getDefault(), "%.1f", snapshot.batteryTempC)}°C"
-        } else {
-            "Battery Temp: Unavailable"
-        }
+        } else "Battery Temp: Unavailable"
     }
 
     private fun openOverlayPermissionSettings() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             try {
                 startActivity(
-                    Intent(
-                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:$packageName")
-                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             } catch (_: Exception) {
-                // User can grant the permission manually from system settings.
+                // User can grant permission manually.
             }
         }
     }
 
-    private fun buildNotification(): Notification {
-        return NotificationCompat.Builder(this, Constants.CHANNEL_ID)
+    private fun buildNotification(): Notification =
+        NotificationCompat.Builder(this, Constants.CHANNEL_ID)
             .setContentTitle("KNOX'S GAME SPACE")
             .setContentText("Performance monitor active")
             .setSmallIcon(android.R.drawable.ic_menu_info_details)
             .setOngoing(true)
             .build()
-    }
 
     override fun onDestroy() {
         destroyed = true
+        isRunning = false
         mainHandler.removeCallbacksAndMessages(null)
         fpsReader.stop()
         worker.shutdownNow()

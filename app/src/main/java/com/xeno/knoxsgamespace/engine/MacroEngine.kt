@@ -7,10 +7,11 @@ import com.xeno.knoxsgamespace.core.Constants
 import com.xeno.knoxsgamespace.data.MacroEvent
 import com.xeno.knoxsgamespace.data.MacroProfile
 import com.xeno.knoxsgamespace.services.MacroAccessibilityService
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Plays TAP, HOLD and SWIPE macro events through AccessibilityService.
- * Waits for each gesture callback before advancing to the next event.
+ * A cancelled or rejected gesture stops the macro instead of advancing.
  */
 class MacroEngine(
     private val service: MacroAccessibilityService,
@@ -22,17 +23,13 @@ class MacroEngine(
     private var currentIndex = 0
     private var iteration = 0
     private var onDone: (() -> Unit)? = null
+    private var pendingNext: Runnable? = null
 
     fun play(profile: MacroProfile, onComplete: () -> Unit) {
-        if (!stopped) {
+        if (!stopped || profile.events.isEmpty()) {
             onComplete()
             return
         }
-        if (profile.events.isEmpty()) {
-            onComplete()
-            return
-        }
-
         stopped = false
         generation++
         currentProfile = profile
@@ -56,17 +53,10 @@ class MacroEngine(
                 return
             }
         }
-
-        val event = profile.events[currentIndex]
-        dispatch(event, token) {
-            if (stopped || token != generation) return@dispatch
-            currentIndex++
-            val delay = event.delayAfterMs.coerceIn(0L, 60_000L)
-            handler.postDelayed({ playNext(token) }, delay)
-        }
+        dispatch(profile.events[currentIndex], token)
     }
 
-    private fun dispatch(event: MacroEvent, token: Int, onComplete: () -> Unit) {
+    private fun dispatch(event: MacroEvent, token: Int) {
         if (stopped || token != generation) return
 
         val path = Path()
@@ -75,10 +65,6 @@ class MacroEngine(
                 path.moveTo(event.x1.toFloat(), event.y1.toFloat())
                 path.lineTo(event.x2.toFloat(), event.y2.toFloat())
                 event.durationMs.coerceIn(20L, 60_000L)
-            }
-            "HOLD" -> {
-                path.moveTo(event.x1.toFloat(), event.y1.toFloat())
-                event.durationMs.coerceIn(20L, 1500L)
             }
             else -> {
                 path.moveTo(event.x1.toFloat(), event.y1.toFloat())
@@ -91,48 +77,69 @@ class MacroEngine(
                 .addStroke(GestureDescription.StrokeDescription(path, 0L, duration))
                 .build()
         } catch (_: Exception) {
-            onComplete()
+            fail(token)
             return
         }
 
-        val completed = java.util.concurrent.atomic.AtomicBoolean(false)
-        fun completeOnce() {
-            if (completed.compareAndSet(false, true) && !stopped && token == generation) {
-                onComplete()
-            }
-        }
-
+        val completed = AtomicBoolean(false)
         try {
             val accepted = service.dispatchGesture(
                 gesture,
                 object : android.accessibilityservice.AccessibilityService.GestureResultCallback() {
                     override fun onCompleted(gestureDescription: GestureDescription?) {
-                        completeOnce()
+                        if (completed.compareAndSet(false, true)) advance(event, token)
                     }
-
                     override fun onCancelled(gestureDescription: GestureDescription?) {
-                        completeOnce()
+                        if (completed.compareAndSet(false, true)) fail(token)
                     }
                 },
                 handler
             )
-            if (!accepted) completeOnce()
+            if (!accepted && completed.compareAndSet(false, true)) fail(token)
         } catch (_: Exception) {
-            completeOnce()
+            if (completed.compareAndSet(false, true)) fail(token)
         }
+    }
+
+    private fun advance(event: MacroEvent, token: Int) {
+        if (stopped || token != generation) return
+        currentIndex++
+        pendingNext?.let(handler::removeCallbacks)
+        val task = Runnable {
+            pendingNext = null
+            playNext(token)
+        }
+        pendingNext = task
+        handler.postDelayed(task, event.delayAfterMs.coerceIn(0L, 60_000L))
     }
 
     fun stop() {
         if (stopped && onDone == null) return
         generation++
         stopped = true
-        handler.removeCallbacksAndMessages(null)
-        finish(generation)
+        pendingNext?.let(handler::removeCallbacks)
+        pendingNext = null
+        clearState()
+    }
+
+    private fun fail(token: Int) {
+        if (token != generation || stopped) return
+        generation++
+        stopped = true
+        pendingNext?.let(handler::removeCallbacks)
+        pendingNext = null
+        clearState()
     }
 
     private fun finish(token: Int) {
-        if (token != generation && !stopped) return
+        if (token != generation || stopped) return
         stopped = true
+        pendingNext?.let(handler::removeCallbacks)
+        pendingNext = null
+        clearState()
+    }
+
+    private fun clearState() {
         currentProfile = null
         currentIndex = 0
         iteration = 0

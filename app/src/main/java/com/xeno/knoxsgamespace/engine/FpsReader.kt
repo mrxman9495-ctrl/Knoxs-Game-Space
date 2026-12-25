@@ -1,17 +1,11 @@
 package com.xeno.knoxsgamespace.engine
 
 import android.view.Choreographer
+import java.util.concurrent.TimeUnit
 
 /**
- * FPS reader.
- *
- * TRUTH:
- * - `Choreographer` frame callbacks measure the app's own frame cadence.
- *   This is an "estimated" FPS for the current process, not the game's FPS.
- * - Android does NOT expose per-app real FPS to third-party apps without
- *   dumpsys/SurfaceFlinger (root or shell only).
- * - This class therefore reports a clearly-labelled estimate, and a
- *   "measured" value when the caller supplies one (e.g. via root dumpsys).
+ * Choreographer reports this process's frame cadence, not a game's FPS.
+ * SurfaceFlinger access is an optional root-based estimate and may be denied.
  */
 class FpsReader {
 
@@ -32,12 +26,12 @@ class FpsReader {
             if (lastTimeNs == 0L) lastTimeNs = now
             val elapsed = now - lastTimeNs
             if (elapsed >= 1_000_000_000L) {
-                currentFps = frames.toInt()
+                currentFps = (frames * 1_000_000_000L / elapsed).toInt()
                 frames = 0
                 lastTimeNs = now
                 if (currentFps > 0) {
-                    if (currentFps < minFps) minFps = currentFps
-                    if (currentFps > maxFps) maxFps = currentFps
+                    minFps = minOf(minFps, currentFps)
+                    maxFps = maxOf(maxFps, currentFps)
                     fpsSum += currentFps
                     samples++
                 }
@@ -50,7 +44,8 @@ class FpsReader {
         if (running) return
         running = true
         frames = 0
-        lastTimeNs = 0
+        lastTimeNs = 0L
+        currentFps = 0
         minFps = Int.MAX_VALUE
         maxFps = 0
         fpsSum = 0.0
@@ -68,29 +63,28 @@ class FpsReader {
     fun max(): Int = maxFps
     fun average(): Double = if (samples == 0) 0.0 else fpsSum / samples
 
-    /**
-     * Attempts to read real display FPS from SurfaceFlinger via root.
-     * Returns -1 if unavailable (no root, unsupported device, etc.).
-     */
     fun readSurfaceFlingerFps(): Int {
+        var process: Process? = null
         return try {
-            val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "dumpsys SurfaceFlinger --latency"))
-            val reader = p.inputStream.bufferedReader()
-            val lines = reader.readLines()
-            reader.close()
-            p.waitFor()
-            if (lines.size < 2) return -1
-            val now = System.nanoTime()
-            var valid = 0
-            for (i in 1 until lines.size) {
-                val parts = lines[i].trim().split("\t")
-                if (parts.size >= 3) {
-                    val ts = parts[1].toLongOrNull() ?: continue
-                    if (ts > 0 && now - ts < 1_000_000_000L) valid++
-                }
+            process = Runtime.getRuntime().exec(
+                arrayOf("su", "-c", "dumpsys SurfaceFlinger --latency")
+            )
+            if (!process.waitFor(2, TimeUnit.SECONDS)) {
+                process.destroyForcibly()
+                return -1
             }
-            if (valid == 0) -1 else valid
+            if (process.exitValue() != 0) return -1
+            val lines = process.inputStream.bufferedReader().use { it.readLines() }
+            if (lines.size < 2) return -1
+
+            val now = System.nanoTime()
+            lines.drop(1).count { line ->
+                val columns = line.trim().split(Regex("\\s+"))
+                val timestamp = columns.getOrNull(1)?.toLongOrNull() ?: return@count false
+                timestamp > 0L && now >= timestamp && now - timestamp < 1_000_000_000L
+            }.takeIf { it > 0 } ?: -1
         } catch (_: Exception) {
+            process?.destroyForcibly()
             -1
         }
     }

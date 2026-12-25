@@ -9,22 +9,17 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import com.xeno.knoxsgamespace.core.Constants
 
-/**
- * Crazy Tap — automatic tapping at a fixed screen coordinate.
- *
- * TRUTH: Tapping another app requires the AccessibilityService
- * (dispatchGesture). A normal service cannot inject raw MotionEvents.
- * This service drives MacroAccessibilityService through its active instance
- * and a repeating main-thread Handler.
- *
- * Reads tap target, interval, and count from SharedPreferences.
- */
 class CrazyTapService : Service() {
+
+    companion object {
+        @Volatile var isRunning: Boolean = false
+            private set
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     @Volatile private var running = false
-    private var remaining = 0 // 0 = infinite
-
+    private var remaining = 0
+    private var accessibilityWaits = 0
     private var tapX = 0
     private var tapY = 0
     private var intervalMs = 100L
@@ -32,21 +27,19 @@ class CrazyTapService : Service() {
     private val runnable = object : Runnable {
         override fun run() {
             if (!running) return
-
             val accessibility = MacroAccessibilityService.instance
             if (accessibility == null) {
-                // Accessibility service is not enabled or connected.
-                stopSelf()
+                accessibilityWaits++
+                if (accessibilityWaits <= 20) handler.postDelayed(this, 500L)
+                else stopSelf()
                 return
             }
 
-            try {
-                accessibility.dispatchTap(tapX, tapY, 40L)
-            } catch (_: Exception) {
+            accessibilityWaits = 0
+            if (!accessibility.dispatchTap(tapX, tapY, 30L)) {
                 stopSelf()
                 return
             }
-
             if (remaining > 0) {
                 remaining--
                 if (remaining == 0) {
@@ -54,36 +47,34 @@ class CrazyTapService : Service() {
                     return
                 }
             }
-
             if (running) handler.postDelayed(this, intervalMs)
         }
     }
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         startForeground(Constants.NOTIF_ID_TAP, buildNotification())
-
         val prefs = getSharedPreferences(Constants.PREFS, MODE_PRIVATE)
         tapX = prefs.getInt("tap_x", 500).coerceAtLeast(0)
         tapY = prefs.getInt("tap_y", 500).coerceAtLeast(0)
-        intervalMs = prefs.getLong("tap_interval", 100L).coerceIn(10L, 60_000L)
+        intervalMs = prefs.getLong("tap_interval", 100L).coerceIn(50L, 60_000L)
         remaining = prefs.getInt("tap_count", 0).coerceAtLeast(0)
-
         running = true
         handler.post(runnable)
     }
 
-    private fun buildNotification(): Notification {
-        return NotificationCompat.Builder(this, Constants.CHANNEL_ID)
+    private fun buildNotification(): Notification =
+        NotificationCompat.Builder(this, Constants.CHANNEL_ID)
             .setContentTitle("KNOX'S GAME SPACE")
             .setContentText("Crazy Tap running")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
             .build()
-    }
 
     override fun onDestroy() {
         running = false
+        isRunning = false
         handler.removeCallbacks(runnable)
         super.onDestroy()
     }

@@ -16,17 +16,17 @@ import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.xeno.knoxsgamespace.R
 import com.xeno.knoxsgamespace.core.Constants
 
-/**
- * Draggable floating gaming panel.
- * - Collapsed: small "K" bubble
- * - Expanded: dashboard with quick toggles for the other services
- *
- * Requires the user to grant the "Display over other apps" permission.
- */
 class FloatingPanelService : Service() {
+
+    companion object {
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+    }
 
     private lateinit var wm: WindowManager
     private var root: View? = null
@@ -35,6 +35,7 @@ class FloatingPanelService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         startForeground(Constants.NOTIF_ID_PANEL, buildNotification())
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
@@ -44,8 +45,7 @@ class FloatingPanelService : Service() {
         }
 
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
-        val panelRoot = LayoutInflater.from(this)
-            .inflate(R.layout.overlay_floating_panel, null)
+        val panelRoot = LayoutInflater.from(this).inflate(R.layout.overlay_floating_panel, null)
         root = panelRoot
 
         params = WindowManager.LayoutParams(
@@ -80,7 +80,6 @@ class FloatingPanelService : Service() {
             panel.visibility = if (expanded) View.VISIBLE else View.GONE
         }
 
-        // Drag support on the bubble; a tap still expands/collapses the panel.
         bubble.setOnTouchListener(object : View.OnTouchListener {
             private var initX = 0
             private var initY = 0
@@ -121,18 +120,17 @@ class FloatingPanelService : Service() {
             }
         })
 
-        // Quick actions.
         panelRoot.findViewById<ImageButton>(R.id.btnCrosshair).setOnClickListener {
-            toggle(CrosshairService::class.java)
+            toggle(CrosshairService::class.java, CrosshairService.isRunning)
         }
         panelRoot.findViewById<ImageButton>(R.id.btnMonitor).setOnClickListener {
-            toggle(MonitorService::class.java)
+            toggle(MonitorService::class.java, MonitorService.isRunning)
         }
         panelRoot.findViewById<ImageButton>(R.id.btnKeymap).setOnClickListener {
-            toggle(KeymapOverlayService::class.java)
+            toggle(KeymapOverlayService::class.java, KeymapOverlayService.isRunning)
         }
         panelRoot.findViewById<ImageButton>(R.id.btnTap).setOnClickListener {
-            toggle(CrazyTapService::class.java)
+            toggle(CrazyTapService::class.java, CrazyTapService.isRunning)
         }
         panelRoot.findViewById<ImageButton>(R.id.btnClose).setOnClickListener {
             stopSelf()
@@ -153,26 +151,29 @@ class FloatingPanelService : Service() {
         }
     }
 
-    private fun toggle(serviceClass: Class<out Service>) {
-        // The target service owns its own foreground/background lifecycle.
-        try {
-            startService(Intent(this, serviceClass))
-        } catch (_: Exception) {
-            // Android may reject background service starts; the owning UI can
-            // surface a permission or lifecycle message to the user.
+    private fun toggle(serviceClass: Class<out Service>, isActive: Boolean) {
+        val intent = Intent(this, serviceClass)
+        if (isActive) {
+            stopService(intent)
+        } else {
+            try {
+                ContextCompat.startForegroundService(this, intent)
+            } catch (_: Exception) {
+                // Android may reject a foreground-service start in restricted states.
+            }
         }
     }
 
-    private fun buildNotification(): Notification {
-        return NotificationCompat.Builder(this, Constants.CHANNEL_ID)
+    private fun buildNotification(): Notification =
+        NotificationCompat.Builder(this, Constants.CHANNEL_ID)
             .setContentTitle("KNOX'S GAME SPACE")
             .setContentText("Floating panel active")
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setOngoing(true)
             .build()
-    }
 
     override fun onDestroy() {
+        isRunning = false
         root?.let { view ->
             try {
                 if (::wm.isInitialized) wm.removeView(view)

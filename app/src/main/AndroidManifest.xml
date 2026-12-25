@@ -2,14 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Core -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
-    <!-- Game library package visibility -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
@@ -40,7 +37,6 @@
         <activity android:name=".ui.TapConfigActivity" android:exported="false" />
         <activity android:name=".ui.SensitivityActivity" android:exported="false" />
 
-        <!-- Floating panel -->
         <service
             android:name=".services.FloatingPanelService"
             android:exported="false"
@@ -50,7 +46,6 @@
                 android:value="gaming floating control panel" />
         </service>
 
-        <!-- Crosshair overlay -->
         <service
             android:name=".services.CrosshairService"
             android:exported="false"
@@ -60,7 +55,6 @@
                 android:value="virtual crosshair overlay" />
         </service>
 
-        <!-- Performance monitor overlay -->
         <service
             android:name=".services.MonitorService"
             android:exported="false"
@@ -70,7 +64,6 @@
                 android:value="device and fps monitor overlay" />
         </service>
 
-        <!-- Crazy tap -->
         <service
             android:name=".services.CrazyTapService"
             android:exported="false"
@@ -80,7 +73,6 @@
                 android:value="automatic tap engine" />
         </service>
 
-        <!-- Keymap overlay -->
         <service
             android:name=".services.KeymapOverlayService"
             android:exported="false"
@@ -90,10 +82,9 @@
                 android:value="keymap overlay controls" />
         </service>
 
-        <!-- Accessibility service: macro gestures + keymap dispatch + crazy tap -->
         <service
             android:name=".services.MacroAccessibilityService"
-            android:exported="false"
+            android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -102,6 +93,5 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_config" />
         </service>
-
     </application>
 </manifest>

@@ -16,18 +16,20 @@ import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import com.xeno.knoxsgamespace.core.Constants
 
-/**
- * Floating virtual crosshair.
- * Uses TYPE_APPLICATION_OVERLAY; requires SYSTEM_ALERT_WINDOW.
- * Draws from a CrosshairProfile stored in prefs.
- */
 class CrosshairService : Service() {
+
+    companion object {
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+    }
 
     private lateinit var wm: WindowManager
     private var crosshairView: View? = null
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         startForeground(Constants.NOTIF_ID_CROSSHAIR, buildNotification())
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
@@ -99,16 +101,16 @@ class CrosshairService : Service() {
         }
     }
 
-    private fun buildNotification(): Notification {
-        return NotificationCompat.Builder(this, Constants.CHANNEL_ID)
+    private fun buildNotification(): Notification =
+        NotificationCompat.Builder(this, Constants.CHANNEL_ID)
             .setContentTitle("KNOX'S GAME SPACE")
             .setContentText("Crosshair active")
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setOngoing(true)
             .build()
-    }
 
     override fun onDestroy() {
+        isRunning = false
         crosshairView?.let { view ->
             try {
                 if (::wm.isInitialized) wm.removeView(view)
@@ -123,14 +125,11 @@ class CrosshairService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 }
 
-/**
- * Custom-drawn crosshair with selectable shape.
- */
 class CrosshairView(
     ctx: android.content.Context,
     private val shape: String,
-    private val color: Int,
-    private val stroke: Int,
+    color: Int,
+    stroke: Int,
     alpha: Int,
     private val size: Int
 ) : View(ctx) {
