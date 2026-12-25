@@ -3,15 +3,26 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:padding="16dp"
     android:background="@color/bg_black">
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_primary"
+        android:paddingBottom="12dp" />
+
     <Button android:id="@+id/btnOverlay" style="@style/NeonButton"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="Overlay Permission"/>
-    <Button android:id="@+id/btnAccessibility" style="@style/NeonButton"
+
+    <Button android:id="@+id/btnAcc" style="@style/NeonButton"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:text="Accessibility Service"/>
-    <Button android:id="@+id/btnNotification" style="@style/NeonButton"
+
+    <Button android:id="@+id/btnNotif" style="@style/NeonButton"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:text="Notification Permission"/>
+
     <Button android:id="@+id/btnUsage" style="@style/NeonButton"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:text="Usage Stats Permission"/>
