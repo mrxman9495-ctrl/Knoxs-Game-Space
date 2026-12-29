@@ -99,7 +99,7 @@ class MacroEditorActivity : AppCompatActivity() {
     private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_SHORT).show()
 
-    private inner class GesturePadView:View(this) {
+    private inner class GesturePadView:View(this@MacroEditorActivity) {
         private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
         private var downX=0f;private var downY=0f;private var downAt=0L;private var currentX=0f;private var currentY=0f
         init{setBackgroundColor(0xFF17232B.toInt());contentDescription="Gesture recording pad. Draw a swipe or tap and hold to record."}
