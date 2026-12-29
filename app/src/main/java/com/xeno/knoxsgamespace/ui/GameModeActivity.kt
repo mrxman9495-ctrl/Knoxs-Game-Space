@@ -14,11 +14,13 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import com.xeno.knoxsgamespace.engine.GameLibraryManager
+import com.xeno.knoxsgamespace.engine.GamePresetEngine
 import com.xeno.knoxsgamespace.core.Constants
 
 /** Per-game convenience presets. No CPU/GPU overclock, memory injection or anti-cheat changes. */
 class GameModeActivity:Activity(){
     private val prefs by lazy{getSharedPreferences(Constants.PREFS,MODE_PRIVATE)}
+    private val presetEngine by lazy{GamePresetEngine(this)}
     private lateinit var games:List<GameLibraryManager.GameEntry>
     private lateinit var spinner:Spinner
     private lateinit var info:TextView
@@ -47,32 +49,34 @@ class GameModeActivity:Activity(){
     }
     private fun savePreset(){
         val game=games.getOrNull(spinner.selectedItemPosition)?:run{toast("No game available");return}
-        val values=when(selectedPreset){"Performance"->Triple(220,true,true);"Battery Saver"->Triple(85,false,true);else->Triple(150,true,false)}
-        // Save a stable per-package preset record for future session launches.
-        prefs.edit().putString("game_preset_${game.packageName}",selectedPreset).putInt("game_brightness_${game.packageName}",values.first).putBoolean("game_keep_screen_${game.packageName}",values.second).putBoolean("game_dnd_${game.packageName}",values.third).apply()
-        info.text="Saved $selectedPreset for ${game.label}\nBrightness target: ${values.first}/255\nKeep-screen preference: ${values.second}\nDND preference: ${values.third}"
+        val mode=when(selectedPreset){
+            "Performance"->GamePresetEngine.Mode.PERFORMANCE
+            "Battery Saver"->GamePresetEngine.Mode.BATTERY_SAVER
+            else->GamePresetEngine.Mode.BALANCED
+        }
+        val preset=presetEngine.presetFor(mode)
+        presetEngine.save(game.packageName,preset)
+        info.text="Saved ${preset.mode.name.replace('_',' ')} for ${game.label}\\nBrightness target: ${preset.brightness}/255\\nKeep-screen preference: ${preset.keepScreenOn}\\nDND preference: ${preset.requestDnd}"
         toast("Game preset saved")
     }
     private fun applySavedPreset(){
         val game=games.getOrNull(spinner.selectedItemPosition)?:run{toast("No game selected");return}
-        val brightness=prefs.getInt("game_brightness_${game.packageName}",-1)
-        val keep=prefs.getBoolean("game_keep_screen_${game.packageName}",false)
-        val dnd=prefs.getBoolean("game_dnd_${game.packageName}",false)
-        if(brightness<0){toast("Save a preset for this game first");return}
+        val preset=presetEngine.load(game.packageName)
+        if(preset==null){toast("Save a preset for this game first");return}
         if(!Settings.System.canWrite(this)){
             startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:$packageName")))
             toast("Allow Modify System Settings, then apply again");return
         }
         try{
             if(!prefs.contains("previous_screen_timeout") || !prefs.contains("previous_screen_brightness"))prefs.edit().putInt("previous_screen_timeout",Settings.System.getInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,60000)).putInt("previous_screen_brightness",Settings.System.getInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,128)).apply()
-            Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,brightness.coerceIn(10,255))
-            Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,if(keep)1800000 else 60000)
-            if(dnd){
+            Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,preset.brightness)
+            Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,if(preset.keepScreenOn)1800000 else 60000)
+            if(preset.requestDnd){
                 val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 if(nm.isNotificationPolicyAccessGranted)nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
                 else startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
             }
-            info.text="Applied saved preset: ${prefs.getString("game_preset_${game.packageName}","Custom")}\nBrightness and screen timeout updated. DND requested: $dnd"
+            info.text="Applied saved preset: ${preset.mode.name.replace('_',' ')}\\nBrightness and screen timeout updated. DND requested: ${preset.requestDnd}"
             toast("Android session settings applied")
         }catch(e:Exception){toast("Could not apply settings: ${e.javaClass.simpleName}")}
     }
