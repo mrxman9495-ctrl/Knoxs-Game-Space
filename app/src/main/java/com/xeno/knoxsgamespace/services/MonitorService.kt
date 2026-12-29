@@ -33,8 +33,8 @@ import java.util.concurrent.Executors
  *   - RAM used/total
  *   - Battery % and temperature
  *
- * SurfaceFlinger reads are performed off the main thread because su/dumpsys
- * can block. The estimate is this process's frame cadence, not game FPS.
+ * The monitor never invokes su automatically. The estimate is this process's
+ * frame cadence, not game FPS; true game FPS is root-only and not queried here.
  */
 class MonitorService : Service() {
 
@@ -58,7 +58,8 @@ class MonitorService : Service() {
             worker.execute {
                 val snapshot = deviceMonitor.snapshot()
                 val estimatedFps = fpsReader.current()
-                val surfaceFlingerFps = fpsReader.readSurfaceFlingerFps()
+                // Never trigger a superuser prompt repeatedly in the background.
+                val surfaceFlingerFps = -1
                 mainHandler.post {
                     if (!destroyed && monitorView != null) {
                         render(snapshot, estimatedFps, surfaceFlingerFps)
