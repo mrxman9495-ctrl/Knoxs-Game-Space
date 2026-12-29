@@ -23,6 +23,7 @@ class ToolsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val permissionManager = PermissionManager(requireContext())
+        view.findViewById<Button>(R.id.btnModuleHub).setOnClickListener { startActivity(Intent(requireContext(), ModuleHubActivity::class.java)) }
 
         view.findViewById<Button>(R.id.btnKeymap).setOnClickListener {
             startActivity(Intent(requireContext(), KeymapEditorActivity::class.java))
