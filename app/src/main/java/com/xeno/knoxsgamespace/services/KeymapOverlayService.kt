@@ -53,7 +53,7 @@ class KeymapOverlayService : Service() {
         val profiles = KeymapSerializer.deserialize(prefs.getString(Constants.KEY_KEYMAP_PROFILES, "").orEmpty())
         val activeName = prefs.getString(Constants.KEY_ACTIVE_PROFILE, "").orEmpty()
         val active = profiles.firstOrNull { it.name == activeName } ?: profiles.firstOrNull()
-        if (active != null && activeName.isBlank()) {
+        if (active != null && active.name != activeName) {
             prefs.edit().putString(Constants.KEY_ACTIVE_PROFILE, active.name).apply()
         }
         if (active == null || active.buttons.isEmpty()) {
