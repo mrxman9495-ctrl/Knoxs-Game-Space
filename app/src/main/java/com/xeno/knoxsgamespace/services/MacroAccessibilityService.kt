@@ -8,13 +8,13 @@ import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import com.xeno.knoxsgamespace.data.MacroProfile
 import com.xeno.knoxsgamespace.engine.MacroEngine
+import com.xeno.knoxsgamespace.core.Constants
 
 /**
- * Routes touch gestures through Android's AccessibilityService API.
- * User must explicitly enable this service in Android Settings.
+ * User-enabled Android Accessibility bridge for explicit KNOX gestures.
+ * It does not inspect game windows or capture raw touches from other apps.
  */
 class MacroAccessibilityService : AccessibilityService() {
-
     companion object {
         @Volatile
         var instance: MacroAccessibilityService? = null
@@ -23,21 +23,19 @@ class MacroAccessibilityService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var macroEngine: MacroEngine
-    private var playing = false
+    @Volatile private var playing = false
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        instance = this
         macroEngine = MacroEngine(this, handler)
+        instance = this
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // No window content is inspected.
+        // Intentionally do not inspect window content or game input.
     }
 
-    override fun onInterrupt() {
-        stopMacro()
-    }
+    override fun onInterrupt() = stopMacro()
 
     override fun onDestroy() {
         stopMacro()
@@ -61,22 +59,28 @@ class MacroAccessibilityService : AccessibilityService() {
     }
 
     private fun dispatch(path: Path, durationMs: Long): Boolean {
-        if (!::macroEngine.isInitialized && instance !== this) return false
-        try {
-            val prefs = getSharedPreferences(com.xeno.knoxsgamespace.core.Constants.PREFS, MODE_PRIVATE)
-            prefs.edit().putInt("knox_gesture_count", prefs.getInt("knox_gesture_count", 0) + 1).apply()
-        } catch (_: Exception) { }
-        return try {
+        if (instance !== this || !::macroEngine.isInitialized) return false
+        val accepted = try {
             val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
             val gesture = GestureDescription.Builder().addStroke(stroke).build()
             dispatchGesture(gesture, null, handler)
-        } catch (_: Exception) {
-            false
+        } catch (_: Exception) { false }
+
+        // Count only gestures Android accepted for dispatch.
+        if (accepted) {
+            try {
+                val prefs = getSharedPreferences(Constants.PREFS, MODE_PRIVATE)
+                prefs.edit().putInt(
+                    "knox_gesture_count",
+                    (prefs.getInt("knox_gesture_count", 0) + 1).coerceAtMost(Int.MAX_VALUE - 1)
+                ).apply()
+            } catch (_: Exception) { }
         }
+        return accepted
     }
 
     fun playMacro(profile: MacroProfile): Boolean {
-        if (playing || !::macroEngine.isInitialized || profile.events.isEmpty()) return false
+        if (playing || instance !== this || !::macroEngine.isInitialized || profile.events.isEmpty()) return false
         playing = true
         macroEngine.play(profile) { playing = false }
         return true
