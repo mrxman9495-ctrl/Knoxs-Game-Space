@@ -19,7 +19,7 @@ class FpsReader {
     private var running = false
     private var frames = 0L
     private var lastTimeNs = 0L
-    private var currentFps = 0
+    @Volatile private var currentFps = 0
     private var minFps = Int.MAX_VALUE
     private var maxFps = 0
     private var fpsSum = 0.0
