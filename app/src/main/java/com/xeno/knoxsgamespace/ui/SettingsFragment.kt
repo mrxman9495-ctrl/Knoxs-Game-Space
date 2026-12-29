@@ -1,5 +1,6 @@
 package com.xeno.knoxsgamespace.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -38,7 +39,7 @@ class SettingsFragment : Fragment() {
             permissionManager?.openUsageAccessSettings()
         }
 
-        refreshPermissionStatus()
+        view.findViewById<Button>(R.id.btnFullPermissions).setOnClickListener {\n            startActivity(Intent(requireContext(), PermissionsActivity::class.java))\n        }\n\n        refreshPermissionStatus()
     }
 
     override fun onResume() {
