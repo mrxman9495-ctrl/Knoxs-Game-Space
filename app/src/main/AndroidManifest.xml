@@ -13,21 +13,21 @@
     <application android:name=".KnoxApp" android:allowBackup="false" android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name" android:roundIcon="@mipmap/ic_launcher" android:supportsRtl="true"
         android:theme="@style/Theme.KnoxsGameSpace">
-        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden">
+        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape" android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
-        <activity android:name=".ui.PermissionsActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.ModuleHubActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.KeymapEditorActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.MacroEditorActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.CrosshairConfigActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.TapConfigActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.SensitivityActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.QuickToolsActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.ScreenFilterActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.DeviceInfoActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.AdvancedToolsActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".ui.GameModeActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ui.PermissionsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.ModuleHubActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.KeymapEditorActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.MacroEditorActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.CrosshairConfigActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.TapConfigActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.SensitivityActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.QuickToolsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.ScreenFilterActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.DeviceInfoActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.AdvancedToolsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ui.GameModeActivity" android:exported="false" android:screenOrientation="landscape" />
 
         <service android:name=".services.VirtualControllerService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="user-operated virtual pointer and gesture controller" />
