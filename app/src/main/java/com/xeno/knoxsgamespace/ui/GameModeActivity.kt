@@ -2,6 +2,7 @@ package com.xeno.knoxsgamespace.ui
 
 import android.app.Activity
 import android.app.NotificationManager
+import android.widget.AdapterView
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -37,9 +38,34 @@ class GameModeActivity:Activity(){
         spinner.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,labels)
         root.addView(spinner)
         info=TextView(this).apply{setTextColor(-1);setPadding(0,dp(12),0,dp(12))};root.addView(info)
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) { }
+            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                val game = games.getOrNull(position) ?: return
+                val saved = presetEngine.load(game.packageName)
+                if (saved == null) {
+                    info.text = "No saved preset for ${game.label}. Choose a mode and save it."
+                } else {
+                    selectedPreset = when (saved.mode) {
+                        GamePresetEngine.Mode.PERFORMANCE -> "Performance"
+                        GamePresetEngine.Mode.BALANCED -> "Balanced"
+                        GamePresetEngine.Mode.BATTERY_SAVER -> "Battery Saver"
+                    }
+                    info.text = "Saved preset for ${game.label}: $selectedPreset\nBrightness: ${saved.brightness}/255\nKeep screen on: ${saved.keepScreenOn}\nDND: ${saved.requestDnd}"
+                }
+            }
+        }
         listOf("Performance","Balanced","Battery Saver").forEach{preset->root.addView(Button(this).apply{text="Select $preset";setOnClickListener{selectedPreset=preset;info.text="Selected preset: $preset";}})}
         root.addView(Button(this).apply{text="Save Preset for Selected Game";setOnClickListener{savePreset()}})
         root.addView(Button(this).apply{text="Apply Saved Preset to Android";setOnClickListener{applySavedPreset()}})
+        root.addView(Button(this).apply{text="Delete Saved Preset";setOnClickListener{
+            val game=games.getOrNull(spinner.selectedItemPosition)
+            if(game==null) toast("No game selected") else {
+                presetEngine.remove(game.packageName)
+                info.text="Removed saved preset for ${game.label}"
+                toast("Preset deleted")
+            }
+        }})
         root.addView(Button(this).apply{text="Restore Previous Display Settings";setOnClickListener{restoreTimeout()}})
         root.addView(Button(this).apply{text="Apply Do Not Disturb Only";setOnClickListener{applyDnd()}})
         root.addView(Button(this).apply{text="Open Display Settings";setOnClickListener{startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))}})
@@ -117,6 +143,9 @@ class GameModeActivity:Activity(){
     private fun applyDnd(){
         val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if(!nm.isNotificationPolicyAccessGranted){startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));toast("Grant DND access, then retry");return}
+        if(!prefs.contains("previous_dnd_filter")){
+            prefs.edit().putInt("previous_dnd_filter",nm.currentInterruptionFilter).apply()
+        }
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);toast("Priority-only DND applied")
     }
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_SHORT).show()
