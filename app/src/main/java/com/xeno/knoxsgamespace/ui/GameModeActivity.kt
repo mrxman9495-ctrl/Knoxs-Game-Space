@@ -73,20 +73,46 @@ class GameModeActivity:Activity(){
             Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,if(preset.keepScreenOn)1800000 else 60000)
             if(preset.requestDnd){
                 val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                if(nm.isNotificationPolicyAccessGranted)nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-                else startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                if(nm.isNotificationPolicyAccessGranted){
+                    if(!prefs.contains("previous_dnd_filter")){
+                        prefs.edit().putInt("previous_dnd_filter",nm.currentInterruptionFilter).apply()
+                    }
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                } else startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
             }
             info.text="Applied saved preset: ${preset.mode.name.replace('_',' ')}\nBrightness and screen timeout updated. DND requested: ${preset.requestDnd}"
             toast("Android session settings applied")
         }catch(e:Exception){toast("Could not apply settings: ${e.javaClass.simpleName}")}
     }
     private fun restoreTimeout(){
-        if(!Settings.System.canWrite(this)){startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:$packageName")));return}
+        var restored = false
         val oldTimeout=prefs.getInt("previous_screen_timeout",-1)
         val oldBrightness=prefs.getInt("previous_screen_brightness",-1)
-        if(oldTimeout>=0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,oldTimeout)
-        if(oldBrightness>=0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,oldBrightness)
-        if(oldTimeout>=0 || oldBrightness>=0){prefs.edit().remove("previous_screen_timeout").remove("previous_screen_brightness").apply();toast("Previous brightness and screen timeout restored")}else toast("No saved system settings to restore")
+        if(oldTimeout>=0 || oldBrightness>=0){
+            if(!Settings.System.canWrite(this)){
+                startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:$packageName")))
+                toast("Allow Modify System Settings, then tap Restore again")
+                return
+            }
+            if(oldTimeout>=0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,oldTimeout)
+            if(oldBrightness>=0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,oldBrightness)
+            prefs.edit().remove("previous_screen_timeout").remove("previous_screen_brightness").apply()
+            restored = true
+        }
+        val oldDnd=prefs.getInt("previous_dnd_filter",-1)
+        if(oldDnd>=0){
+            val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if(nm.isNotificationPolicyAccessGranted){
+                nm.setInterruptionFilter(oldDnd)
+                prefs.edit().remove("previous_dnd_filter").apply()
+                restored = true
+            } else {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                toast("Grant DND access, then tap Restore again")
+                return
+            }
+        }
+        toast(if(restored) "Previous display and DND settings restored" else "No saved system settings to restore")
     }
     private fun applyDnd(){
         val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
