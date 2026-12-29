@@ -58,8 +58,10 @@ class MonitorService : Service() {
             worker.execute {
                 val snapshot = deviceMonitor.snapshot()
                 val estimatedFps = fpsReader.current()
-                // Never trigger a superuser prompt repeatedly in the background.
-                val surfaceFlingerFps = -1
+                // Root sampling is opt-in and only runs after the user explicitly approved su.
+                val rootSampling = getSharedPreferences(Constants.PREFS, MODE_PRIVATE)
+                    .getBoolean("fps_root_enabled", false)
+                val surfaceFlingerFps = if (rootSampling) fpsReader.readSurfaceFlingerFps() else -1
                 mainHandler.post {
                     if (!destroyed && monitorView != null) {
                         render(snapshot, estimatedFps, surfaceFlingerFps)
@@ -132,9 +134,9 @@ class MonitorService : Service() {
         surfaceFlingerFps: Int
     ) {
         tvFps.text = if (surfaceFlingerFps >= 0) {
-            "SF: $surfaceFlingerFps  EST: $estimatedFps"
+            "SF display: $surfaceFlingerFps  APP EST: $estimatedFps"
         } else {
-            "FPS EST: $estimatedFps  SF: Unavailable"
+            "APP FPS EST: $estimatedFps  SF display: Unavailable"
         }
         tvCpu.text = if (snapshot.cpuUsagePercent >= 0) {
             "CPU: ${snapshot.cpuUsagePercent}%"
