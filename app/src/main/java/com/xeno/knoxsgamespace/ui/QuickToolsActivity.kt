@@ -68,7 +68,7 @@ class QuickToolsActivity : Activity() {
         status.text="Testing network latency…"
         executor.execute {
             val start=System.nanoTime()
-            val result=try { val c=URL("https://1.1.1.1/").openConnection() as HttpURLConnection;c.connectTimeout=4000;c.readTimeout=4000;c.requestMethod="HEAD";c.connect();val code=c.responseCode;c.disconnect();"${(System.nanoTime()-start)/1_000_000} ms (HTTPS $code)" } catch(e:Exception){"Failed: ${e.javaClass.simpleName}"}
+            val result=try { val c=URL("https://www.cloudflare.com/").openConnection() as HttpURLConnection;c.connectTimeout=4000;c.readTimeout=4000;c.requestMethod="HEAD";c.connect();val code=c.responseCode;c.disconnect();"${(System.nanoTime()-start)/1_000_000} ms (HTTPS $code)" } catch(e:Exception){"Failed: ${e.javaClass.simpleName}"}
             runOnUiThread { status.text="Network latency: $result" }
         }
     }
