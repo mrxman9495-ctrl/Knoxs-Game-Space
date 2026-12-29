@@ -17,6 +17,7 @@
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
         <activity android:name=".ui.PermissionsActivity" android:exported="false" />
+        <activity android:name=".ui.ModuleHubActivity" android:exported="false" />
         <activity android:name=".ui.KeymapEditorActivity" android:exported="false" />
         <activity android:name=".ui.MacroEditorActivity" android:exported="false" />
         <activity android:name=".ui.CrosshairConfigActivity" android:exported="false" />
