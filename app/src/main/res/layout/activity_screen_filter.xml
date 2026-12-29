@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg_black">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="SCREEN FILTER PRESETS" android:textColor="@color/neon_green" android:textSize="22sp" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Applies a translucent colour tint above other apps. This is not pixel inversion, sharpening, or a true magnifier." android:textColor="@color/text_secondary" android:paddingTop="8dp" android:paddingBottom="12dp"/>
+<Button android:id="@+id/btnHawkeye" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hawkeye — cool cyan tint"/>
+<Button android:id="@+id/btnLight" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Light — warm light tint"/>
+<Button android:id="@+id/btnNight" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Night — amber tint"/>
+<Button android:id="@+id/btnPure" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pure — subtle neutral tint"/>
+<Button android:id="@+id/btnReverse" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reverse — violet tint preset"/>
+<Button android:id="@+id/btnSharpen" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sharpen — contrast tint preset"/>
+<Button android:id="@+id/btnSketch" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sketch — monochrome tint"/>
+<Button android:id="@+id/btnStopFilter" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stop Screen Filter"/>
+</LinearLayout></ScrollView>
