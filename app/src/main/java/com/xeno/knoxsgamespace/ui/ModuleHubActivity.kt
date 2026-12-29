@@ -23,31 +23,31 @@ class ModuleHubActivity : Activity() {
         "MACRO & CONTROL" to listOf(
             Module("Macro Recorder / Editor","Save and edit user-authorized accessibility gestures.","PARTIAL"),
             Module("Key Mapping","On-screen key layout editor and supported input mapping.","PARTIAL"),
-            Module("Virtual Mouse","Floating pointer controls where supported.","PLANNED"),
-            Module("Joystick","Configurable on-screen joystick overlay.","PLANNED"),
-            Module("Swipe / Scroll / Long Press","Gesture action editor and accessibility execution.","PLANNED"),
-            Module("Free Look","Configurable gesture profile; compatibility varies.","PLANNED"),
+            Module("Virtual Mouse","Draggable pointer and tap controls through user-enabled Accessibility.","AVAILABLE"),
+            Module("Joystick","On-screen directional pointer pad and tap controls.","AVAILABLE"),
+            Module("Swipe / Scroll / Long Press","Directional swipe, scroll and drag gesture controls.","PARTIAL"),
+            Module("Free Look","User-triggered drag gesture; compatibility varies.","PARTIAL"),
             Module("Crazy Tap","User-controlled repeated tap tool, subject to Android/game rules.","PARTIAL")
         ),
         "DISPLAY & OVERLAY" to listOf(
             Module("Floating Gaming Panel","Quick-access floating controls.","PARTIAL"),
             Module("Virtual Crosshair","Visual overlay only; no game rendering modification.","PARTIAL"),
-            Module("Screen Magnifier","Magnification and visual filter presets.","PLANNED"),
+            Module("Screen Magnifier","Open Android built-in magnification settings.","PARTIAL"),
             Module("Screen Filters","Local previews for Hawkeye, Light, Night, Pure, Reverse, Sharpen and Sketch.","PARTIAL"),
-            Module("Screen Management","Brightness, orientation and screen utilities.","PLANNED"),
-            Module("Screen Off","User-triggered lock shortcut; device policy may be required.","PLANNED")
+            Module("Screen Management","In-app brightness and Android display settings.","PARTIAL"),
+            Module("Screen Off","User-approved device-admin lock shortcut.","PARTIAL")
         ),
         "MONITOR & DEVICE" to listOf(
             Module("FPS Monitor","Frame-rate estimate only where measurable.","PARTIAL"),
             Module("Device Graph","CPU, memory, battery and thermal telemetry.","PARTIAL"),
             Module("Temperature Monitor","Battery temperature and Android thermal status.","PARTIAL"),
-            Module("Touch Statistics","Touch statistics where legitimately accessible.","PLANNED"),
+            Module("Touch Statistics","Counts KNOX-issued gestures only; Android hides raw game touch data.","PARTIAL"),
             Module("Ping Test","HTTPS network latency test.","PARTIAL")
         ),
         "GAME PROFILES & SOUND" to listOf(
             Module("Free Fire Sensitivity","Saved per-game sensitivity profiles and notes.","PARTIAL"),
-            Module("RC Adjustment","Profile-based calibration where supported.","PLANNED"),
-            Module("Sound Effects / Equalizer","Android audio effects where supported.","PLANNED"),
+            Module("RC Adjustment","Save reference calibration offsets; no game recoil manipulation.","PARTIAL"),
+            Module("Sound Effects / Equalizer","Open Android sound effects settings; cannot alter another app audio session.","PARTIAL"),
             Module("Profile Backup / Import","Export and restore local profiles from the Profiles tab.","AVAILABLE")
         ),
         "QUICK UTILITIES" to listOf(
@@ -98,6 +98,7 @@ class ModuleHubActivity : Activity() {
             "Stopwatch / Timer", "Session Timer", "Keep Screen On", "Do Not Disturb", "Ping Test", "Game Mode" -> QuickToolsActivity::class.java
             "Clear Memory", "Process Info", "Temperature Monitor" -> DeviceInfoActivity::class.java
             "Screen Filters" -> ScreenFilterActivity::class.java
+            "Virtual Mouse", "Joystick", "Swipe / Scroll / Long Press", "Free Look", "Screen Magnifier", "Screen Management", "Screen Off", "Touch Statistics", "RC Adjustment", "Sound Effects / Equalizer" -> AdvancedToolsActivity::class.java
             "Overlay Permission", "Accessibility Service", "Usage Access", "Shizuku / ADB / Wireless Debugging", "Root Access" -> PermissionsActivity::class.java
             else -> {
                 Toast.makeText(this, "$name module is listed; its full engine is still being built.", Toast.LENGTH_LONG).show()
