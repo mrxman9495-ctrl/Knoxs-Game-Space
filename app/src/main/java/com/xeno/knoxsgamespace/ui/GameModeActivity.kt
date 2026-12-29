@@ -38,7 +38,7 @@ class GameModeActivity:Activity(){
         listOf("Performance","Balanced","Battery Saver").forEach{preset->root.addView(Button(this).apply{text="Select $preset";setOnClickListener{selectedPreset=preset;info.text="Selected preset: $preset";}})}
         root.addView(Button(this).apply{text="Save Preset for Selected Game";setOnClickListener{savePreset()}})
         root.addView(Button(this).apply{text="Apply Saved Preset to Android";setOnClickListener{applySavedPreset()}})
-        root.addView(Button(this).apply{text="Restore Previous Screen Timeout";setOnClickListener{restoreTimeout()}})
+        root.addView(Button(this).apply{text="Restore Previous Display Settings";setOnClickListener{restoreTimeout()}})
         root.addView(Button(this).apply{text="Apply Do Not Disturb Only";setOnClickListener{applyDnd()}})
         root.addView(Button(this).apply{text="Open Display Settings";setOnClickListener{startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))}})
         root.addView(Button(this).apply{text="Launch Selected Game";setOnClickListener{val game=games.getOrNull(spinner.selectedItemPosition);if(game==null||!GameLibraryManager(this@GameModeActivity).launchGame(game.packageName))toast("Could not launch selected game")}})
@@ -64,7 +64,7 @@ class GameModeActivity:Activity(){
             toast("Allow Modify System Settings, then apply again");return
         }
         try{
-            if(!prefs.contains("previous_screen_timeout"))prefs.edit().putInt("previous_screen_timeout",Settings.System.getInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,60000)).apply()
+            if(!prefs.contains("previous_screen_timeout") || !prefs.contains("previous_screen_brightness"))prefs.edit().putInt("previous_screen_timeout",Settings.System.getInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,60000)).putInt("previous_screen_brightness",Settings.System.getInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,128)).apply()
             Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,brightness.coerceIn(10,255))
             Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,if(keep)1800000 else 60000)
             if(dnd){
@@ -78,8 +78,11 @@ class GameModeActivity:Activity(){
     }
     private fun restoreTimeout(){
         if(!Settings.System.canWrite(this)){startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:$packageName")));return}
-        val old=prefs.getInt("previous_screen_timeout",-1)
-        if(old>0){Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,old);prefs.edit().remove("previous_screen_timeout").apply();toast("Previous screen timeout restored")}else toast("No saved timeout to restore")
+        val oldTimeout=prefs.getInt("previous_screen_timeout",-1)
+        val oldBrightness=prefs.getInt("previous_screen_brightness",-1)
+        if(oldTimeout>0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,oldTimeout)
+        if(oldBrightness>0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,oldBrightness)
+        if(oldTimeout>0 || oldBrightness>0){prefs.edit().remove("previous_screen_timeout").remove("previous_screen_brightness").apply();toast("Previous brightness and screen timeout restored")}else toast("No saved system settings to restore")
     }
     private fun applyDnd(){
         val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
