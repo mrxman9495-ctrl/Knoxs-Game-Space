@@ -53,6 +53,9 @@ class KeymapOverlayService : Service() {
         val profiles = KeymapSerializer.deserialize(prefs.getString(Constants.KEY_KEYMAP_PROFILES, "").orEmpty())
         val activeName = prefs.getString(Constants.KEY_ACTIVE_PROFILE, "").orEmpty()
         val active = profiles.firstOrNull { it.name == activeName } ?: profiles.firstOrNull()
+        if (active != null && activeName.isBlank()) {
+            prefs.edit().putString(Constants.KEY_ACTIVE_PROFILE, active.name).apply()
+        }
         if (active == null || active.buttons.isEmpty()) {
             Toast.makeText(this, "Create a keymap layout first", Toast.LENGTH_SHORT).show()
             stopSelf()
@@ -69,8 +72,8 @@ class KeymapOverlayService : Service() {
         val sizeDp = button.size.coerceIn(36, 160)
         val sizePx = dp(sizeDp)
         val display = resources.displayMetrics
-        var centerX = button.x.coerceIn(0, (display.widthPixels - 1).coerceAtLeast(0))
-        var centerY = button.y.coerceIn(0, (display.heightPixels - 1).coerceAtLeast(0))
+        var centerX = button.x.coerceIn((sizePx / 2).coerceAtMost(display.widthPixels / 2), (display.widthPixels - sizePx / 2).coerceAtLeast(0))
+        var centerY = button.y.coerceIn((sizePx / 2).coerceAtMost(display.heightPixels / 2), (display.heightPixels - sizePx / 2).coerceAtLeast(0))
         val view = TextView(this).apply {
             text = button.label.ifBlank { "A" }
             textSize = 15f
@@ -92,6 +95,9 @@ class KeymapOverlayService : Service() {
             x = (centerX - sizePx / 2).coerceIn(0, (display.widthPixels - sizePx).coerceAtLeast(0))
             y = (centerY - sizePx / 2).coerceIn(0, (display.heightPixels - sizePx).coerceAtLeast(0))
         }
+
+        centerX = params.x + sizePx / 2
+        centerY = params.y + sizePx / 2
 
         var downAt = 0L
         var startRawX = 0f
