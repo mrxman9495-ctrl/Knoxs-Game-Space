@@ -1,10 +1,8 @@
 name: Android Build
 
+# Build is intentionally manual while source development is in progress.
+# The maintainer can run this workflow from the Actions tab when ready.
 on:
-  push:
-    branches: [ main, knox-full-rebuild ]
-  pull_request:
-    branches: [ main ]
   workflow_dispatch:
 
 concurrency:
