@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.xeno.knoxsgamespace.R
 import com.xeno.knoxsgamespace.core.PermissionManager
+import com.xeno.knoxsgamespace.core.ShizukuBridge
 import android.content.pm.PackageManager
 import rikka.shizuku.Shizuku
 
@@ -42,7 +43,15 @@ class PermissionsActivity : AppCompatActivity() {
                 permissionManager.openShizuku()
                 Toast.makeText(this, "Start Shizuku service using Wireless debugging or root, then return here.", Toast.LENGTH_LONG).show()
             } else if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "KNOX already has Shizuku permission.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Reading Android release through Shizuku...", Toast.LENGTH_SHORT).show()
+                Thread {
+                    val release = ShizukuBridge.readAndroidRelease()
+                    runOnUiThread {
+                        Toast.makeText(this, release?.let { "Shizuku Binder OK — Android $it" }
+                            ?: "Shizuku command unavailable", Toast.LENGTH_LONG).show()
+                        refreshPermissionStatus()
+                    }
+                }.start()
             } else {
                 try { Shizuku.requestPermission(shizukuRequestCode) }
                 catch (_: Exception) { Toast.makeText(this, "Could not request Shizuku permission.", Toast.LENGTH_LONG).show() }
@@ -84,8 +93,8 @@ class PermissionsActivity : AppCompatActivity() {
             Modify settings: ${status(permissionManager.hasWriteSettingsPermission())}
             DND access: ${status(permissionManager.hasDndPermission())}
             Shizuku app: ${status(permissionManager.isShizukuInstalled())}
-            Shizuku service: ${status(runCatching { Shizuku.pingBinder() }.getOrDefault(false))}
-            Shizuku permission: ${status(runCatching { Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED }.getOrDefault(false))}
+            Shizuku service: ${status(ShizukuBridge.isBinderAlive())}
+            Shizuku permission: ${status(ShizukuBridge.hasPermission())}
             Root binary: ${status(permissionManager.hasRootBinary())}
             Root grant: request when needed
             Wireless debugging: enable from Developer Options
