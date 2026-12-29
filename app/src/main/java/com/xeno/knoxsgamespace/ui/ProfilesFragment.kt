@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import org.json.JSONArray
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.xeno.knoxsgamespace.R
@@ -52,8 +53,10 @@ class ProfilesFragment : Fragment() {
         val macros = MacroSerializer.deserialize(prefs.getString(Constants.KEY_MACRO_PROFILES, "").orEmpty()).size
         val crosshairs = CrosshairSerializer.deserialize(prefs.getString(Constants.KEY_CROSSHAIR_PROFILES, "").orEmpty()).size
         val sensitivities = SensitivitySerializer.deserialize(prefs.getString(Constants.KEY_SENS_PROFILES, "").orEmpty()).size
-        val tapProfiles = if (prefs.contains("tap_x") || prefs.contains("tap_y") ||
-            prefs.contains("tap_interval") || prefs.contains("tap_count")) 1 else 0
+        val tapProfiles = runCatching {
+            JSONArray(prefs.getString(Constants.KEY_TAP_PROFILES, "").orEmpty()).length()
+        }.getOrDefault(0)
+        val gamePresets = prefs.all.keys.filter { it.startsWith("game_session_") && it.endsWith("_mode") }.size
         target.text = """
             Keymap profiles: $keymaps
             Macro profiles: $macros
