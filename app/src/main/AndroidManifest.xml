@@ -25,6 +25,7 @@
         <activity android:name=".ui.SensitivityActivity" android:exported="false" />
         <activity android:name=".ui.QuickToolsActivity" android:exported="false" />
         <activity android:name=".ui.ScreenFilterActivity" android:exported="false" />
+        <activity android:name=".ui.ScreenFilterActivity" android:exported="false" />
         <service android:name=".services.ScreenFilterService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="user-selected screen tint overlay" />
         </service>
