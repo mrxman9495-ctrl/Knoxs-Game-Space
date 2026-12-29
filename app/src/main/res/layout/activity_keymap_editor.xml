@@ -10,6 +10,6 @@
 <EditText android:id="@+id/etType" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="tap / hold / repeat" android:text="tap" android:textColor="@color/text_primary"/>
 <EditText android:id="@+id/etRepeatMs" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Repeat interval ms (100)" android:inputType="number" android:textColor="@color/text_primary"/>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Build a layout by saving multiple controls under the same layout name. Coordinates are display pixels. Android Accessibility permission is required to send gestures." android:textColor="@color/text_secondary" android:padding="8dp"/>
-<Button android:id="@+id/btnSave" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save &amp; Start Overlay"/>
+<Button android:id="@+id/btnSave" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Add Button to Layout"/>
 <Button android:id="@+id/btnStop" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Stop Overlay"/>
 </LinearLayout></ScrollView>
