@@ -45,10 +45,9 @@ class GameModeActivity:Activity(){
     }
     private fun savePreset(){
         val game=games.getOrNull(spinner.selectedItemPosition)?:run{toast("No game available");return}
-        val (brightness,keep,dnd)=when(selectedPreset){"Performance"->220 to true to true;"Battery Saver"->85 to false to true;else->150 to true to false}
-        val values=Triple(brightness.first,brightness.second,keep)
+        val values=when(selectedPreset){"Performance"->Triple(220,true,true);"Battery Saver"->Triple(85,false,true);else->Triple(150,true,false)}
         // Save a stable per-package preset record for future session launches.
-        prefs.edit().putString("game_preset_${game.packageName}",selectedPreset).putInt("game_brightness_${game.packageName}",values.first).putBoolean("game_keep_screen_${game.packageName}",values.second).putBoolean("game_dnd_${game.packageName}",dnd).apply()
+        prefs.edit().putString("game_preset_${game.packageName}",selectedPreset).putInt("game_brightness_${game.packageName}",values.first).putBoolean("game_keep_screen_${game.packageName}",values.second).putBoolean("game_values.third_${game.packageName}",dnd).apply()
         info.text="Saved $selectedPreset for ${game.label}\nBrightness target: ${values.first}/255\nKeep-screen preference: ${values.second}\nDND preference: $dnd"
         toast("Game preset saved")
     }
