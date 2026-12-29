@@ -3,8 +3,6 @@ package com.xeno.knoxsgamespace.ui
 import android.app.Activity
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
-import android.app.admin.DevicePolicyManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -46,7 +44,7 @@ class AdvancedToolsActivity : Activity() {
         }
         addButton(root,"Screen Filter Overlay: Stop") { stopService(Intent(this,ScreenFilterService::class.java));status.text="Screen tint overlay stopped" }
         addBrightnessControl(root)
-        addButton(root,"Use System Screen Lock") { openSettings(Intent(Settings.ACTION_SECURITY_SETTINGS));status.text="Use your device's normal lock controls. Device-admin locking is not enabled by default." }
+        addButton(root,"Screen Off / Lock Device") { lockScreen() }
         addButton(root,"Open Orientation / Rotation Settings") { openSettings(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }
         addButton(root,"Touch / Gesture Statistics") {
             val count=prefs.getInt("knox_gesture_count",0)
