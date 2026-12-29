@@ -1,6 +1,7 @@
 package com.xeno.knoxsgamespace.ui
 
 import android.os.Bundle
+import android.app.AlertDialog
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
@@ -31,6 +32,8 @@ class SensitivityActivity : AppCompatActivity() {
             fields[label]=input;root.addView(input)
         }
         root.addView(Button(this).apply { text="Save Sensitivity Profile";setOnClickListener { saveProfile() } })
+        root.addView(Button(this).apply { text="Load Saved Profile";setOnClickListener { loadProfile() } })
+        root.addView(Button(this).apply { text="Delete Saved Profile";setOnClickListener { deleteProfile() } })
         saved=TextView(this).apply { setTextColor(-1);setPadding(0,dp(14),0,dp(8)) };root.addView(saved)
         renderSaved()
     }
@@ -42,6 +45,33 @@ class SensitivityActivity : AppCompatActivity() {
         list+=profile;prefs.edit().putString(Constants.KEY_SENS_PROFILES,SensitivitySerializer.serialize(list)).apply()
         Toast.makeText(this,"Profile saved",Toast.LENGTH_SHORT).show();renderSaved()
     }
+    private fun loadProfile() {
+        val list = SensitivitySerializer.deserialize(prefs.getString(Constants.KEY_SENS_PROFILES, "").orEmpty())
+        if (list.isEmpty()) { Toast.makeText(this, "No saved profiles", Toast.LENGTH_SHORT).show(); return }
+        AlertDialog.Builder(this).setTitle("Choose sensitivity profile")
+            .setItems(list.map { it.name }.toTypedArray()) { _, index ->
+                val p = list[index]
+                profileName.setText(p.name)
+                val values = listOf(p.general, p.redDot, p.scope2x, p.scope4x, p.sniper, p.freeLook)
+                fields.values.forEachIndexed { i, field -> field.setText(values[i].toString()) }
+                Toast.makeText(this, "Loaded ${p.name}", Toast.LENGTH_SHORT).show()
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun deleteProfile() {
+        val list = SensitivitySerializer.deserialize(prefs.getString(Constants.KEY_SENS_PROFILES, "").orEmpty())
+        if (list.isEmpty()) { Toast.makeText(this, "No profiles to delete", Toast.LENGTH_SHORT).show(); return }
+        AlertDialog.Builder(this).setTitle("Delete sensitivity profile")
+            .setItems(list.map { it.name }.toTypedArray()) { _, index ->
+                val selected = list[index]
+                val remaining = list.filterNot { it.name == selected.name }
+                prefs.edit().putString(Constants.KEY_SENS_PROFILES, SensitivitySerializer.serialize(remaining)).apply()
+                if (profileName.text.toString() == selected.name) profileName.setText("")
+                Toast.makeText(this, "Deleted ${selected.name}", Toast.LENGTH_SHORT).show()
+                renderSaved()
+            }.setNegativeButton("Cancel", null).show()
+    }
+
     private fun renderSaved() {
         val list=SensitivitySerializer.deserialize(prefs.getString(Constants.KEY_SENS_PROFILES,"").orEmpty())
         saved.text=if(list.isEmpty())"No profiles saved." else list.joinToString("\n\n"){p->"${p.name}\nGeneral ${p.general} • Red Dot ${p.redDot} • 2x ${p.scope2x} • 4x ${p.scope4x} • Sniper ${p.sniper} • Free Look ${p.freeLook}"}
