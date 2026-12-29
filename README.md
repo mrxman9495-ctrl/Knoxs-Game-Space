@@ -10,14 +10,14 @@ KNOX'S GAME SPACE is an independent Android game companion with a game library, 
 - **Device information:** CPU and RAM live graph, storage, battery, battery temperature, Android thermal status, and Android-limited process information.
 - **Memory tools:** app self-GC and device memory overview only. Android does not allow ordinary apps to clear other apps' memory.
 - **Macro editor/recorder:** add TAP, HOLD, and SWIPE events manually or record gestures on the in-app gesture pad; save/load profiles and play through the explicitly enabled Accessibility service. The pad cannot record touches inside another game.
-- **Key mapping:** create multi-button coordinate layouts with tap/hold/repeat actions; load saved layouts and show them as an overlay. This is on-screen accessibility gesture mapping, not hardware-keyboard conversion.
+- **Key mapping:** create multi-button coordinate layouts with tap/hold/repeat actions; load saved layouts, drag controls into position on-screen, and persist their coordinates. This is on-screen accessibility gesture mapping, not hardware-keyboard conversion.
 - **Virtual pointer/controller:** draggable pointer, directional pad, tap, long press, scroll, and free-look swipe controls. Requires Overlay and Accessibility permissions.
 - **Crazy Tap:** user-configured repeated taps through Accessibility.
 - **Floating panel:** quick launch controls for supported overlay tools.
 - **Crosshair:** visual-only overlay; does not modify game rendering.
 - **Screen filters:** local previews and optional translucent tint overlay. It does not reverse, sharpen, or inspect another app's pixels.
 - **Screen controls:** in-app brightness, Android display settings, built-in magnification settings, and a user-approved Device Admin screen-lock shortcut.
-- **FPS monitor:** clearly labelled estimate of KNOX's own frame cadence. True per-game FPS is not available to ordinary third-party apps; the monitor does not repeatedly request root.
+- **FPS monitor:** clearly labelled estimate of KNOX's own frame cadence. An optional user-approved root mode samples SurfaceFlinger display cadence with a timeout; this is not a per-game FPS reading and root is never requested automatically.
 - **Touch statistics:** counts gestures dispatched by KNOX, not raw touches occurring inside a game.
 - **Network test:** HTTPS round-trip latency check, not ICMP ping.
 - **Free Fire sensitivity / RC profiles:** save reference values and calibration offsets only. KNOX cannot directly change Free Fire's internal sensitivity or recoil settings.
@@ -40,7 +40,7 @@ Feature availability depends on Android version, manufacturer, permission state,
 
 ## Build
 
-Open the repository in Android Studio or run the repository's GitHub Actions **Android Build** workflow. It runs `gradle --no-daemon clean assembleDebug` and uploads `knox-game-space-debug-apk` as a workflow artifact. The project uses Java 17/Kotlin 17, compile SDK 34, min SDK 30, and target SDK 34.
+Open the repository in Android Studio or manually run the repository's GitHub Actions **Android Build** workflow when you are ready. The workflow is manual-only during development; it runs `gradle --no-daemon clean assembleDebug` and uploads `knox-game-space-debug-apk` as a workflow artifact. The project uses Java 17/Kotlin 17, compile SDK 34, min SDK 30, and target SDK 34.
 
 ## Permissions
 
