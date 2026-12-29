@@ -15,10 +15,10 @@ class ModuleHubActivity : Activity() {
     private val groups = linkedMapOf(
         "GAME LIBRARY & BOOST" to listOf(
             Module("Game Library","Installed games, search, favourites and launch profiles.","CORE"),
-            Module("Game Mode","Per-game mode and quick toggles.","CORE"),
-            Module("Performance Booster","Performance presets and supported system toggles.","PLANNED"),
-            Module("Clear Memory","Memory overview and Android-safe cleanup guidance.","PLANNED"),
-            Module("Process Info","Running app/process information where Android allows.","PLANNED")
+            Module("Game Mode","Quick toggles for screen-on and Do Not Disturb.","PARTIAL"),
+            Module("Performance Booster","Device telemetry and user-controlled gaming utilities.","PARTIAL"),
+            Module("Clear Memory","Android-safe memory overview and app self-cleanup.","PARTIAL"),
+            Module("Process Info","Visible process and device information where Android allows.","PARTIAL")
         ),
         "MACRO & CONTROL" to listOf(
             Module("Macro Recorder / Editor","Save and edit user-authorized accessibility gestures.","PARTIAL"),
@@ -40,21 +40,21 @@ class ModuleHubActivity : Activity() {
         "MONITOR & DEVICE" to listOf(
             Module("FPS Monitor","Frame-rate estimate only where measurable.","PARTIAL"),
             Module("Device Graph","CPU, memory, battery and thermal telemetry.","PARTIAL"),
-            Module("Temperature Monitor","Android thermal sensor readings.","PLANNED"),
+            Module("Temperature Monitor","Battery temperature and Android thermal status.","PARTIAL"),
             Module("Touch Statistics","Touch statistics where legitimately accessible.","PLANNED"),
-            Module("Ping Test","Network latency test.","PLANNED")
+            Module("Ping Test","HTTPS network latency test.","PARTIAL")
         ),
         "GAME PROFILES & SOUND" to listOf(
             Module("Free Fire Sensitivity","Saved per-game sensitivity profiles and notes.","PARTIAL"),
             Module("RC Adjustment","Profile-based calibration where supported.","PLANNED"),
             Module("Sound Effects / Equalizer","Android audio effects where supported.","PLANNED"),
-            Module("Profile Backup / Import","Export and restore local profiles.","PLANNED")
+            Module("Profile Backup / Import","Export and restore local profiles.","AVAILABLE")
         ),
         "QUICK UTILITIES" to listOf(
-            Module("Do Not Disturb","Android DND after user approval.","PARTIAL"),
-            Module("Stopwatch / Timer","Gaming timer and stopwatch.","PLANNED"),
-            Module("Session Timer","Local play-session tracking.","PLANNED"),
-            Module("Keep Screen On","Prevent display timeout during a session.","PLANNED")
+            Module("Do Not Disturb","Android DND after user approval.","AVAILABLE"),
+            Module("Stopwatch / Timer","Countdown and stopwatch utilities.","AVAILABLE"),
+            Module("Session Timer","Local play-session tracking.","AVAILABLE"),
+            Module("Keep Screen On","Prevent display timeout while KNOX is open.","AVAILABLE")
         ),
         "ADVANCED ACCESS" to listOf(
             Module("Overlay Permission","Draw over other apps permission.","AVAILABLE"),
@@ -94,7 +94,8 @@ class ModuleHubActivity : Activity() {
                 return
             }
             "Free Fire Sensitivity" -> SensitivityActivity::class.java
-            "Stopwatch / Timer", "Session Timer", "Keep Screen On", "Do Not Disturb", "Ping Test" -> QuickToolsActivity::class.java
+            "Stopwatch / Timer", "Session Timer", "Keep Screen On", "Do Not Disturb", "Ping Test", "Game Mode", "Performance Booster" -> QuickToolsActivity::class.java
+            "Clear Memory", "Process Info", "Temperature Monitor" -> DeviceInfoActivity::class.java
             "Screen Filters", "Screen Magnifier" -> ScreenFilterActivity::class.java
             "Overlay Permission", "Accessibility Service", "Usage Access", "Shizuku / ADB / Wireless Debugging", "Root Access" -> PermissionsActivity::class.java
             else -> {
