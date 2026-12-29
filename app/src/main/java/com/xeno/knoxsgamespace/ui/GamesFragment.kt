@@ -22,6 +22,7 @@ class GamesFragment : Fragment() {
     private var gameManager: GameLibraryManager? = null
     private var gameAdapter: GamesAdapter? = null
     private var searchText = ""
+    private var allGames: List<GameLibraryManager.GameEntry> = emptyList()
     private var favoritesOnly = false
     private val favoriteSet = linkedSetOf<String>()
 
@@ -62,12 +63,12 @@ class GamesFragment : Fragment() {
     }
     override fun onResume(){super.onResume();refreshGames()}
     private fun refreshGames(){
-        val games=try{gameManager?.detectGames().orEmpty()}catch(_:Exception){emptyList()}
-        gameAdapter?.setAll(games,favoriteSet)
+        allGames=try{gameManager?.detectGames().orEmpty()}catch(_:Exception){emptyList()}
+        gameAdapter?.setAll(allGames,favoriteSet)
         applyFilter()
     }
     private fun applyFilter(){
-        val all=gameManager?.detectGames().orEmpty()
+        val all=allGames
         val filtered=all.filter { g ->
             (!favoritesOnly || g.packageName in favoriteSet) &&
                 (g.label.contains(searchText,true) || g.packageName.contains(searchText,true))
@@ -76,7 +77,7 @@ class GamesFragment : Fragment() {
         countView?.text="Showing ${filtered.size} / ${all.size} games"
     }
     override fun onDestroyView(){
-        recyclerView?.adapter=null;recyclerView=null;countView=null;gameAdapter=null;gameManager=null
+        recyclerView?.adapter=null;recyclerView=null;countView=null;gameAdapter=null;gameManager=null;allGames=emptyList()
         super.onDestroyView()
     }
     private class GamesAdapter(
