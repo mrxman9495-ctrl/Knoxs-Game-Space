@@ -1,6 +1,7 @@
 package com.xeno.knoxsgamespace.engine
 
 import android.view.Choreographer
+import java.util.concurrent.TimeUnit
 
 /**
  * FPS reader.
@@ -75,10 +76,12 @@ class FpsReader {
     fun readSurfaceFlingerFps(): Int {
         return try {
             val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "dumpsys SurfaceFlinger --latency"))
-            val reader = p.inputStream.bufferedReader()
-            val lines = reader.readLines()
-            reader.close()
-            p.waitFor()
+            if (!p.waitFor(2, TimeUnit.SECONDS)) {
+                p.destroyForcibly()
+                return -1
+            }
+            if (p.exitValue() != 0) return -1
+            val lines = p.inputStream.bufferedReader().use { it.readLines() }
             if (lines.size < 2) return -1
             val now = System.nanoTime()
             var valid = 0
