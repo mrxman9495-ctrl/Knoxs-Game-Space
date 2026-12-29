@@ -48,7 +48,6 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
-    // Shizuku optional module (uncomment if you want Shizuku support)
-    // implementation("dev.rikka.shizuku:api:13.1.5")
-    // implementation("dev.rikka.shizuku:provider:13.1.5")
+    // Optional Shizuku Binder integration for user-authorized privileged operations.
+    implementation("dev.rikka.shizuku:api:13.1.5")
 }
