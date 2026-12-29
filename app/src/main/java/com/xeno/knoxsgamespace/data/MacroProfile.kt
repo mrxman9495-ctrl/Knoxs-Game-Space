@@ -1,11 +1,10 @@
 package com.xeno.knoxsgamespace.data
 
+import android.util.Base64
+
 /**
- * Macro event: a supported touch gesture.
- * type: "TAP" | "SWIPE" | "HOLD"
- * For TAP/HOLD: x1,y1 used, durationMs = hold/tap duration.
- * For SWIPE: x1,y1 -> x2,y2 with durationMs.
- * delayAfterMs: wait after this event before next.
+ * A supported touch gesture. Coordinates are display pixels.
+ * TAP/HOLD use x1,y1; SWIPE uses both points.
  */
 data class MacroEvent(
     val type: String,
@@ -25,63 +24,70 @@ data class MacroProfile(
 )
 
 object MacroSerializer {
+    private fun encode(value: String): String =
+        Base64.encodeToString(value.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
 
-    fun serialize(profiles: List<MacroProfile>): String {
-        val sb = StringBuilder()
-        profiles.forEachIndexed { idx, p ->
-            sb.append("PROFILE|").append(esc(p.name))
-                .append("|").append(p.repeatCount)
-                .append("|").append(if (p.loop) 1 else 0)
-                .append("\n")
-            p.events.forEach { e ->
-                sb.append("EV|").append(e.type)
-                    .append("|").append(e.x1).append("|").append(e.y1)
-                    .append("|").append(e.x2).append("|").append(e.y2)
-                    .append("|").append(e.durationMs).append("|").append(e.delayAfterMs)
-                    .append("\n")
+    private fun decode(value: String): String = try {
+        String(Base64.decode(value, Base64.DEFAULT), Charsets.UTF_8)
+    } catch (_: Exception) { value }
+
+    /** Versioned, delimiter-safe format; old PROFILE/EV files remain readable. */
+    fun serialize(profiles: List<MacroProfile>): String = buildString {
+        profiles.forEach { profile ->
+            append("M2|").append(encode(profile.name)).append('|')
+                .append(profile.repeatCount.coerceIn(1, 100)).append('|')
+                .append(if (profile.loop) 1 else 0).append('\n')
+            profile.events.take(500).forEach { event ->
+                val type = event.type.uppercase().takeIf { it in setOf("TAP", "HOLD", "SWIPE") } ?: "TAP"
+                append("E|").append(type).append('|')
+                    .append(event.x1).append('|').append(event.y1).append('|')
+                    .append(event.x2).append('|').append(event.y2).append('|')
+                    .append(event.durationMs.coerceIn(20L, 60000L)).append('|')
+                    .append(event.delayAfterMs.coerceIn(0L, 60000L)).append('\n')
             }
-            if (idx < profiles.size - 1) sb.append("====\n")
+            append("====\n")
         }
-        return sb.toString()
     }
 
     fun deserialize(raw: String): List<MacroProfile> {
         if (raw.isBlank()) return emptyList()
-        val out = mutableListOf<MacroProfile>()
-        raw.split("====\n").forEach { block ->
-            val lines = block.trim().split("\n").filter { it.isNotBlank() }
-            if (lines.isEmpty()) return@forEach
+        val normalized = raw.replace("\r\n", "\n").replace('\r', '\n')
+        return normalized.split(Regex("(?m)^====\\s*$")).mapNotNull { block ->
+            val lines = block.lineSequence().filter { it.isNotBlank() }.toList()
+            if (lines.isEmpty()) return@mapNotNull null
             var name = "Macro"
             var repeat = 1
             var loop = false
             val events = mutableListOf<MacroEvent>()
             lines.forEach { line ->
-                val parts = line.split("|")
-                when (parts.getOrNull(0)) {
-                    "PROFILE" -> {
-                        name = esc(parts.getOrNull(1) ?: "Macro")
-                        repeat = parts.getOrNull(2)?.toIntOrNull() ?: 1
-                        loop = parts.getOrNull(3) == "1"
+                val p = line.split('|')
+                when (p.firstOrNull()) {
+                    "M2" -> {
+                        name = decode(p.getOrNull(1).orEmpty()).ifBlank { "Macro" }
+                        repeat = p.getOrNull(2)?.toIntOrNull()?.coerceIn(1, 100) ?: 1
+                        loop = p.getOrNull(3) == "1"
                     }
-                    "EV" -> {
-                        events.add(
-                            MacroEvent(
-                                type = parts.getOrNull(1) ?: "TAP",
-                                x1 = parts.getOrNull(2)?.toIntOrNull() ?: 0,
-                                y1 = parts.getOrNull(3)?.toIntOrNull() ?: 0,
-                                x2 = parts.getOrNull(4)?.toIntOrNull() ?: 0,
-                                y2 = parts.getOrNull(5)?.toIntOrNull() ?: 0,
-                                durationMs = parts.getOrNull(6)?.toLongOrNull() ?: 80L,
-                                delayAfterMs = parts.getOrNull(7)?.toLongOrNull() ?: 150L
-                            )
-                        )
+                    "E", "EV" -> if (p.size >= 8) {
+                        val type = p[1].uppercase().takeIf { it in setOf("TAP", "HOLD", "SWIPE") } ?: "TAP"
+                        events.add(MacroEvent(
+                            type = type,
+                            x1 = p[2].toIntOrNull() ?: 0,
+                            y1 = p[3].toIntOrNull() ?: 0,
+                            x2 = p[4].toIntOrNull() ?: (p[2].toIntOrNull() ?: 0),
+                            y2 = p[5].toIntOrNull() ?: (p[3].toIntOrNull() ?: 0),
+                            durationMs = (p[6].toLongOrNull() ?: 80L).coerceIn(20L, 60000L),
+                            delayAfterMs = (p[7].toLongOrNull() ?: 150L).coerceIn(0L, 60000L)
+                        ))
+                    }
+                    "PROFILE" -> {
+                        // Legacy format stored plain text and used the same delimiter.
+                        name = p.getOrNull(1).orEmpty().replace('/', '|').ifBlank { "Macro" }
+                        repeat = p.getOrNull(2)?.toIntOrNull()?.coerceIn(1, 100) ?: 1
+                        loop = p.getOrNull(3) == "1"
                     }
                 }
             }
-            out.add(MacroProfile(name, events, repeat, loop))
-        }
-        return out
+            MacroProfile(name, events.take(500), repeat, loop)
+        }.take(100)
     }
-
-    private fun esc(s: String) = s.replace("|", "/").replace("\n", " ")
 }
