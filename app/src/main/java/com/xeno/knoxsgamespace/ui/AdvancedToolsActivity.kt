@@ -3,6 +3,8 @@ package com.xeno.knoxsgamespace.ui
 import android.app.Activity
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -52,6 +54,16 @@ class AdvancedToolsActivity : Activity() {
         }
         addButton(root,"RC Adjustment / Calibration") { showCalibration(root) }
         addButton(root,"Close") { finish() }
+    }
+    private fun lockScreen() {
+        val dpm=getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val admin=ComponentName(this,com.knox.gamespace.KnoxAdminReceiver::class.java)
+        if(dpm.isAdminActive(admin)){try{dpm.lockNow()}catch(e:Exception){status.text="Lock failed: ${e.javaClass.simpleName}"};return}
+        val request=Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN,admin)
+            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,"KNOX uses this only when you tap Screen Off to lock your own device.")
+        startActivityForResult(request,710)
+        status.text="Approve Device Admin, then tap Screen Off again."
     }
     private fun startVirtualController() {
         if(!Settings.canDrawOverlays(this)){openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:$packageName")));status.text="Grant Overlay permission, then start again";return}
