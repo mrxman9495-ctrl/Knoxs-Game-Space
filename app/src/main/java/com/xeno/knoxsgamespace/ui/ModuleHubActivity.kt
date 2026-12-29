@@ -16,13 +16,13 @@ class ModuleHubActivity : Activity() {
         "GAME LIBRARY & BOOST" to listOf(
             Module("Game Library","Installed games, search, favourites and launch profiles.","CORE"),
             Module("Game Mode","Per-game session presets for supported Android convenience settings.","AVAILABLE"),
-            Module("Performance Booster","CPU/GPU clock control is not exposed to ordinary apps; no false boost action is shown.","PLANNED"),
+            Module("Performance Booster","Per-game convenience presets only; CPU/GPU overclock is unavailable to ordinary apps.","PARTIAL"),
             Module("Clear Memory","Android-safe memory overview and app self-cleanup.","PARTIAL"),
             Module("Process Info","Visible process and device information where Android allows.","PARTIAL")
         ),
         "MACRO & CONTROL" to listOf(
-            Module("Macro Recorder / Editor","Save and edit user-authorized accessibility gestures.","PARTIAL"),
-            Module("Key Mapping","On-screen key layout editor and supported input mapping.","PARTIAL"),
+            Module("Macro Recorder / Editor","Local touch-pad recorder plus manual gesture editor and Accessibility playback; cannot record game touches.","PARTIAL"),
+            Module("Key Mapping","Multi-button coordinate layouts with tap, hold and repeat overlay actions.","PARTIAL"),
             Module("Virtual Mouse","Draggable pointer and tap controls through user-enabled Accessibility.","AVAILABLE"),
             Module("Joystick","On-screen directional pointer pad and tap controls.","AVAILABLE"),
             Module("Swipe / Scroll / Long Press","Directional swipe, scroll and drag gesture controls.","PARTIAL"),
@@ -32,7 +32,7 @@ class ModuleHubActivity : Activity() {
         "DISPLAY & OVERLAY" to listOf(
             Module("Floating Gaming Panel","Quick-access floating controls.","PARTIAL"),
             Module("Virtual Crosshair","Visual overlay only; no game rendering modification.","PARTIAL"),
-            Module("Screen Magnifier","Open Android built-in magnification settings.","PARTIAL"),
+            Module("Screen Magnifier","Shortcut to Android built-in magnification settings.","PARTIAL"),
             Module("Screen Filters","Local previews plus user-enabled translucent tint overlay.","PARTIAL"),
             Module("Screen Management","In-app brightness and Android display settings.","PARTIAL"),
             Module("Screen Off","User-approved device-admin lock shortcut.","PARTIAL")
