@@ -15,61 +15,37 @@ import com.xeno.knoxsgamespace.data.KeymapSerializer
 import com.xeno.knoxsgamespace.services.KeymapOverlayService
 
 class KeymapEditorActivity : AppCompatActivity() {
-
-    private val prefs by lazy {
-        getSharedPreferences(Constants.PREFS, MODE_PRIVATE)
-    }
-
+    private val prefs by lazy { getSharedPreferences(Constants.PREFS, MODE_PRIVATE) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_keymap_editor)
-
-        val nameInput = findViewById<EditText>(R.id.etName)
-
+        val name = findViewById<EditText>(R.id.etName)
+        val label = findViewById<EditText>(R.id.etLabel)
+        val x = findViewById<EditText>(R.id.etX)
+        val y = findViewById<EditText>(R.id.etY)
+        val size = findViewById<EditText>(R.id.etSize)
+        val repeat = findViewById<EditText>(R.id.etRepeatMs)
+        val type = findViewById<EditText>(R.id.etType)
         findViewById<Button>(R.id.btnSave).setOnClickListener {
-            val name = nameInput.text.toString().trim().ifBlank { "Profile" }
-            val current = KeymapSerializer.deserialize(
-                prefs.getString(Constants.KEY_KEYMAP_PROFILES, "") ?: ""
-            ).toMutableList()
-
-            // Initial sample layout; positions are screen-coordinate reference values.
-            val newProfile = KeymapProfile(
-                name,
-                listOf(
-                    KeymapButton("b1", 200, 400, label = "A"),
-                    KeymapButton("b2", 400, 400, label = "B"),
-                    KeymapButton("b3", 600, 400, label = "C")
-                )
-            )
-
-            current.add(newProfile)
-            prefs.edit()
-                .putString(Constants.KEY_KEYMAP_PROFILES, KeymapSerializer.serialize(current))
-                .putString(Constants.KEY_ACTIVE_PROFILE, name)
-                .apply()
-
-            val permissionManager = PermissionManager(this)
-            if (!permissionManager.hasOverlayPermission()) {
-                Toast.makeText(this, "Grant overlay permission to show the keymap.", Toast.LENGTH_LONG).show()
-                permissionManager.openOverlaySettings()
-                return@setOnClickListener
-            }
-            if (!permissionManager.hasAccessibilityPermission()) {
-                Toast.makeText(this, "Enable the accessibility service to dispatch keymap gestures.", Toast.LENGTH_LONG).show()
-                permissionManager.openAccessibilitySettings()
-                return@setOnClickListener
-            }
-
-            Toast.makeText(this, "Profile saved. Starting overlay...", Toast.LENGTH_SHORT).show()
-            try {
-                startForegroundService(Intent(this, KeymapOverlayService::class.java))
-            } catch (_: Exception) {
-                Toast.makeText(this, "Could not start the keymap service.", Toast.LENGTH_LONG).show()
-            }
+            val profileName = name.text.toString().trim().ifBlank { "Free Fire Layout" }
+            val buttonLabel = label.text.toString().trim().ifBlank { "A" }.take(4)
+            val buttonType = type.text.toString().trim().lowercase().let { if (it in setOf("tap","hold","repeat")) it else "tap" }
+            val button = KeymapButton("key_${System.currentTimeMillis()}", x.text.toString().toIntOrNull()?.coerceAtLeast(0) ?: 500,
+                y.text.toString().toIntOrNull()?.coerceAtLeast(0) ?: 900,
+                size.text.toString().toIntOrNull()?.coerceIn(36,160) ?: 72,
+                buttonType, repeat.text.toString().toLongOrNull()?.coerceIn(20L,5000L) ?: 100L, buttonLabel)
+            val profiles = KeymapSerializer.deserialize(prefs.getString(Constants.KEY_KEYMAP_PROFILES, "").orEmpty())
+                .filterNot { it.name == profileName }.toMutableList()
+            profiles += KeymapProfile(profileName, listOf(button))
+            prefs.edit().putString(Constants.KEY_KEYMAP_PROFILES, KeymapSerializer.serialize(profiles))
+                .putString(Constants.KEY_ACTIVE_PROFILE, profileName).apply()
+            val pm = PermissionManager(this)
+            if (!pm.hasOverlayPermission()) { pm.openOverlaySettings(); toast("Grant overlay permission then press Save again"); return@setOnClickListener }
+            if (!pm.hasAccessibilityPermission()) { pm.openAccessibilitySettings(); toast("Enable Accessibility then press Save again"); return@setOnClickListener }
+            try { startForegroundService(Intent(this, KeymapOverlayService::class.java)); toast("Keymap overlay started") }
+            catch (_: Exception) { toast("Could not start overlay") }
         }
-
-        findViewById<Button>(R.id.btnStop).setOnClickListener {
-            stopService(Intent(this, KeymapOverlayService::class.java))
-        }
+        findViewById<Button>(R.id.btnStop).setOnClickListener { stopService(Intent(this, KeymapOverlayService::class.java)) }
     }
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 }
