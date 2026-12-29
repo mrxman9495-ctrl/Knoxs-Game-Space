@@ -15,7 +15,7 @@ class ModuleHubActivity : Activity() {
     private val groups = linkedMapOf(
         "GAME LIBRARY & BOOST" to listOf(
             Module("Game Library","Installed games, search, favourites and launch profiles.","CORE"),
-            Module("Game Mode","Quick toggles for screen-on and Do Not Disturb.","PARTIAL"),
+            Module("Game Mode","Per-game session presets for supported Android convenience settings.","AVAILABLE"),
             Module("Performance Booster","CPU/GPU clock control is not exposed to ordinary apps; no false boost action is shown.","PLANNED"),
             Module("Clear Memory","Android-safe memory overview and app self-cleanup.","PARTIAL"),
             Module("Process Info","Visible process and device information where Android allows.","PARTIAL")
@@ -33,7 +33,7 @@ class ModuleHubActivity : Activity() {
             Module("Floating Gaming Panel","Quick-access floating controls.","PARTIAL"),
             Module("Virtual Crosshair","Visual overlay only; no game rendering modification.","PARTIAL"),
             Module("Screen Magnifier","Open Android built-in magnification settings.","PARTIAL"),
-            Module("Screen Filters","Local previews for Hawkeye, Light, Night, Pure, Reverse, Sharpen and Sketch.","PARTIAL"),
+            Module("Screen Filters","Local previews plus user-enabled translucent tint overlay.","PARTIAL"),
             Module("Screen Management","In-app brightness and Android display settings.","PARTIAL"),
             Module("Screen Off","User-approved device-admin lock shortcut.","PARTIAL")
         ),
@@ -95,7 +95,8 @@ class ModuleHubActivity : Activity() {
             }
             "Free Fire Sensitivity" -> SensitivityActivity::class.java
             "Profile Backup / Import" -> { Toast.makeText(this, "Open the Profiles tab to export or import backups.", Toast.LENGTH_LONG).show(); return }
-            "Stopwatch / Timer", "Session Timer", "Keep Screen On", "Do Not Disturb", "Ping Test", "Game Mode" -> QuickToolsActivity::class.java
+            "Stopwatch / Timer", "Session Timer", "Keep Screen On", "Do Not Disturb", "Ping Test" -> QuickToolsActivity::class.java
+            "Game Mode", "Performance Booster" -> GameModeActivity::class.java
             "Clear Memory", "Process Info", "Temperature Monitor" -> DeviceInfoActivity::class.java
             "Screen Filters" -> ScreenFilterActivity::class.java
             "Virtual Mouse", "Joystick", "Swipe / Scroll / Long Press", "Free Look", "Screen Magnifier", "Screen Management", "Screen Off", "Touch Statistics", "RC Adjustment", "Sound Effects / Equalizer" -> AdvancedToolsActivity::class.java
