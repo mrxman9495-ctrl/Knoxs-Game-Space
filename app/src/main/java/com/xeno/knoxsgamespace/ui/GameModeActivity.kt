@@ -56,7 +56,7 @@ class GameModeActivity:Activity(){
         }
         val preset=presetEngine.presetFor(mode)
         presetEngine.save(game.packageName,preset)
-        info.text="Saved ${preset.mode.name.replace('_',' ')} for ${game.label}\\nBrightness target: ${preset.brightness}/255\\nKeep-screen preference: ${preset.keepScreenOn}\\nDND preference: ${preset.requestDnd}"
+        info.text="Saved ${preset.mode.name.replace('_',' ')} for ${game.label}\nBrightness target: ${preset.brightness}/255\nKeep-screen preference: ${preset.keepScreenOn}\nDND preference: ${preset.requestDnd}"
         toast("Game preset saved")
     }
     private fun applySavedPreset(){
@@ -76,7 +76,7 @@ class GameModeActivity:Activity(){
                 if(nm.isNotificationPolicyAccessGranted)nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
                 else startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
             }
-            info.text="Applied saved preset: ${preset.mode.name.replace('_',' ')}\\nBrightness and screen timeout updated. DND requested: ${preset.requestDnd}"
+            info.text="Applied saved preset: ${preset.mode.name.replace('_',' ')}\nBrightness and screen timeout updated. DND requested: ${preset.requestDnd}"
             toast("Android session settings applied")
         }catch(e:Exception){toast("Could not apply settings: ${e.javaClass.simpleName}")}
     }
