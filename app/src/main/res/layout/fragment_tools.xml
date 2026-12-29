@@ -5,6 +5,7 @@
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="16dp">
+        <Button android:id="@+id/btnModuleHub" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:text="GG Game Space — All Modules"/>
         <Button android:id="@+id/btnKeymap" style="@style/NeonButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="Key Mapping"/>
