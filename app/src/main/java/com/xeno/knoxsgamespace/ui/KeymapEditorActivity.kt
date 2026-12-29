@@ -76,6 +76,7 @@ class KeymapEditorActivity : AppCompatActivity() {
         val profileName = name.text.toString().trim().ifBlank { "Game Layout" }
         if (activeName.isNotBlank() && activeName != profileName) { persistCurrent(false); buttons.clear() }
         activeName = profileName
+        name.setText(profileName)
         if (buttons.size >= 24) { toast("Maximum 24 buttons per layout"); return }
         val dm = resources.displayMetrics
         val buttonType = type.text.toString().trim().lowercase()
