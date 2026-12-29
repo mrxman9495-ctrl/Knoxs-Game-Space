@@ -7,10 +7,20 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.xeno.knoxsgamespace.R
 import com.xeno.knoxsgamespace.core.PermissionManager
+import android.content.pm.PackageManager
+import rikka.shizuku.Shizuku
 
 class PermissionsActivity : AppCompatActivity() {
     private lateinit var permissionManager: PermissionManager
     private lateinit var statusView: TextView
+    private val shizukuRequestCode = 7401
+    private val shizukuPermissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+        if (requestCode == shizukuRequestCode) {
+            val granted = grantResult == PackageManager.PERMISSION_GRANTED
+            Toast.makeText(this, if (granted) "Shizuku permission granted to KNOX" else "Shizuku permission denied", Toast.LENGTH_LONG).show()
+            refreshPermissionStatus()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,7 +36,17 @@ class PermissionsActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnBattery).setOnClickListener { permissionManager.openBatterySettings() }
         findViewById<Button>(R.id.btnWireless).setOnClickListener { permissionManager.openDeveloperSettings() }
         findViewById<Button>(R.id.btnShizuku).setOnClickListener {
-            if (!permissionManager.openShizuku()) Toast.makeText(this, "Install Shizuku first, then start its service and authorize KNOX.", Toast.LENGTH_LONG).show()
+            if (!permissionManager.isShizukuInstalled()) {
+                Toast.makeText(this, "Install the official Shizuku app first.", Toast.LENGTH_LONG).show()
+            } else if (!Shizuku.pingBinder()) {
+                permissionManager.openShizuku()
+                Toast.makeText(this, "Start Shizuku service using Wireless debugging or root, then return here.", Toast.LENGTH_LONG).show()
+            } else if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "KNOX already has Shizuku permission.", Toast.LENGTH_SHORT).show()
+            } else {
+                try { Shizuku.requestPermission(shizukuRequestCode) }
+                catch (_: Exception) { Toast.makeText(this, "Could not request Shizuku permission.", Toast.LENGTH_LONG).show() }
+            }
         }
         findViewById<Button>(R.id.btnRoot).setOnClickListener {
             Toast.makeText(this, "Approve the superuser prompt if your device has a root manager.", Toast.LENGTH_LONG).show()
@@ -38,6 +58,16 @@ class PermissionsActivity : AppCompatActivity() {
             }
         }
         refreshPermissionStatus()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
+    }
+
+    override fun onStop() {
+        Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
+        super.onStop()
     }
 
     override fun onResume() {
@@ -54,6 +84,8 @@ class PermissionsActivity : AppCompatActivity() {
             Modify settings: ${status(permissionManager.hasWriteSettingsPermission())}
             DND access: ${status(permissionManager.hasDndPermission())}
             Shizuku app: ${status(permissionManager.isShizukuInstalled())}
+            Shizuku service: ${status(runCatching { Shizuku.pingBinder() }.getOrDefault(false))}
+            Shizuku permission: ${status(runCatching { Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED }.getOrDefault(false))}
             Root binary: ${status(permissionManager.hasRootBinary())}
             Root grant: request when needed
             Wireless debugging: enable from Developer Options
