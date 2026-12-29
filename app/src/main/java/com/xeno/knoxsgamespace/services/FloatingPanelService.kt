@@ -1,5 +1,6 @@
 package com.xeno.knoxsgamespace.services
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.Service
 import android.content.Intent
@@ -31,7 +32,6 @@ class FloatingPanelService : Service() {
     private var root: View? = null
     private var expanded = false
     private lateinit var params: WindowManager.LayoutParams
-    private val active = mutableSetOf<Class<out Service>>()
 
     override fun onCreate() {
         super.onCreate()
@@ -101,16 +101,26 @@ class FloatingPanelService : Service() {
 
     private fun toggle(serviceClass: Class<out Service>) {
         val intent = Intent(this, serviceClass)
-        if (active.contains(serviceClass)) {
+        if (isServiceRunning(serviceClass)) {
             stopService(intent)
-            active.remove(serviceClass)
-        } else {
-            try {
-                ContextCompat.startForegroundService(this, intent)
-                active.add(serviceClass)
-            } catch (_: Exception) {
-                Toast.makeText(this, "Permission or Android service restriction prevented start", Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            ContextCompat.startForegroundService(this, intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Permission or Android service restriction prevented start", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun isServiceRunning(serviceClass: Class<out Service>): Boolean {
+        return try {
+            val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+            manager.getRunningServices(Int.MAX_VALUE).any {
+                it.service.className == serviceClass.name
             }
+        } catch (_: Exception) {
+            false
         }
     }
 
