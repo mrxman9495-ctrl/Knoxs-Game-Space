@@ -12,7 +12,7 @@ KNOX'S GAME SPACE is an independent Android game companion with a game library, 
 - **Macro editor/recorder:** add TAP, HOLD, and SWIPE events manually or record gestures on the in-app gesture pad; save/load profiles and play through the explicitly enabled Accessibility service. The pad cannot record touches inside another game.
 - **Key mapping:** create multi-button coordinate layouts with tap/hold/repeat actions; load saved layouts, drag controls into position on-screen, and persist their coordinates. This is on-screen accessibility gesture mapping, not hardware-keyboard conversion.
 - **Virtual pointer/controller:** draggable pointer, directional pad, tap, long press, scroll, and free-look swipe controls. Requires Overlay and Accessibility permissions.
-- **Crazy Tap:** user-configured repeated taps through Accessibility.
+- **Crazy Tap:** user-configured repeated taps through Accessibility; save, load and delete named tap profiles.
 - **Floating panel:** quick launch controls for supported overlay tools.
 - **Crosshair:** visual-only overlay; does not modify game rendering.
 - **Screen filters:** local previews and optional translucent tint overlay. It does not reverse, sharpen, or inspect another app's pixels.
@@ -23,8 +23,8 @@ KNOX'S GAME SPACE is an independent Android game companion with a game library, 
 - **Free Fire sensitivity / RC profiles:** save reference values and calibration offsets only. KNOX cannot directly change Free Fire's internal sensitivity or recoil settings.
 - **Sound:** opens Android sound settings. A normal third-party app cannot attach an equalizer to another game's private audio session.
 - **Quick utilities:** stopwatch, countdown, session timer, DND, and keep-screen-on while KNOX is open.
-- **Backup:** export and restore local KNOX preferences and profiles.
-- **Permission center:** shortcuts and status for Overlay, Accessibility, Notifications, Usage Access, Modify System Settings, DND, battery settings, Shizuku app, Developer Options, and optional root availability.
+- **Backup:** export and restore local KNOX preferences and profiles, including tap profiles and per-game presets.
+- **Permission center:** shortcuts and status for Overlay, Accessibility, Notifications, Usage Access, Modify System Settings, DND, battery settings, Shizuku Binder detection and explicit permission request (with a restricted read-only Android property check), Developer Options, and optional root availability.
 
 ## Android limitations (important)
 
