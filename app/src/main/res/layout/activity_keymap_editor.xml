@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="16dp"
-    android:background="@color/bg_black">
-    <EditText android:id="@+id/etName" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:hint="Profile name"
-        android:textColor="@color/text_primary"/>
-    <Button android:id="@+id/btnSave" style="@style/NeonButton"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="12dp" android:text="Save &amp; Start Overlay"/>
-    <Button android:id="@+id/btnStop" style="@style/NeonButton"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:text="Stop Overlay"/>
-</LinearLayout>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg_black">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="KEY MAPPING EDITOR" android:textColor="@color/neon_green" android:textSize="22sp" android:textStyle="bold"/>
+<EditText android:id="@+id/etName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Layout name" android:textColor="@color/text_primary"/>
+<EditText android:id="@+id/etLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Button label (A / FIRE)" android:textColor="@color/text_primary"/>
+<EditText android:id="@+id/etX" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Tap X coordinate (px)" android:inputType="number" android:textColor="@color/text_primary"/>
+<EditText android:id="@+id/etY" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Tap Y coordinate (px)" android:inputType="number" android:textColor="@color/text_primary"/>
+<EditText android:id="@+id/etSize" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Overlay button size dp (72)" android:inputType="number" android:textColor="@color/text_primary"/>
+<EditText android:id="@+id/etType" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="tap / hold / repeat" android:text="tap" android:textColor="@color/text_primary"/>
+<EditText android:id="@+id/etRepeatMs" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Repeat interval ms (100)" android:inputType="number" android:textColor="@color/text_primary"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Each saved layout currently contains one configurable overlay control. Coordinates are display pixels. Android Accessibility permission is required to send gestures." android:textColor="@color/text_secondary" android:padding="8dp"/>
+<Button android:id="@+id/btnSave" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save &amp; Start Overlay"/>
+<Button android:id="@+id/btnStop" style="@style/NeonButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Stop Overlay"/>
+</LinearLayout></ScrollView>
