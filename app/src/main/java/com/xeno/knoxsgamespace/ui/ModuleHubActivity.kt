@@ -94,6 +94,7 @@ class ModuleHubActivity : Activity() {
                 return
             }
             "Free Fire Sensitivity" -> SensitivityActivity::class.java
+            "Stopwatch / Timer", "Session Timer", "Keep Screen On", "Do Not Disturb", "Ping Test" -> QuickToolsActivity::class.java
             "Screen Filters", "Screen Magnifier" -> ScreenFilterActivity::class.java
             "Overlay Permission", "Accessibility Service", "Usage Access", "Shizuku / ADB / Wireless Debugging", "Root Access" -> PermissionsActivity::class.java
             else -> {
