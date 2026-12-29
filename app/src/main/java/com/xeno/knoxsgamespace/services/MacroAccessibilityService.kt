@@ -62,6 +62,10 @@ class MacroAccessibilityService : AccessibilityService() {
 
     private fun dispatch(path: Path, durationMs: Long): Boolean {
         if (!::macroEngine.isInitialized && instance !== this) return false
+        try {
+            val prefs = getSharedPreferences(com.xeno.knoxsgamespace.core.Constants.PREFS, MODE_PRIVATE)
+            prefs.edit().putInt("knox_gesture_count", prefs.getInt("knox_gesture_count", 0) + 1).apply()
+        } catch (_: Exception) { }
         return try {
             val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
             val gesture = GestureDescription.Builder().addStroke(stroke).build()
