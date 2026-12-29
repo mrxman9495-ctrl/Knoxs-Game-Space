@@ -58,6 +58,30 @@ class MacroAccessibilityService : AccessibilityService() {
         return dispatch(path, durationMs.coerceIn(20L, 60_000L))
     }
 
+    /** Dispatch multiple touch points as one Android gesture (multi-touch). */
+    fun dispatchSimultaneousTaps(points: List<Triple<Int, Int, Long>>): Boolean {
+        if (instance !== this || !::macroEngine.isInitialized || points.isEmpty()) return false
+        val builder = GestureDescription.Builder()
+        points.take(10).forEach { (x, y, duration) ->
+            val path = Path().apply { moveTo(x.toFloat(), y.toFloat()) }
+            builder.addStroke(
+                GestureDescription.StrokeDescription(path, 0L, duration.coerceIn(20L, 1500L))
+            )
+        }
+        val accepted = try { dispatchGesture(builder.build(), null, handler) } catch (_: Exception) { false }
+        if (accepted) {
+            try {
+                val prefs = getSharedPreferences(Constants.PREFS, MODE_PRIVATE)
+                val count = points.take(10).size
+                prefs.edit().putInt(
+                    "knox_gesture_count",
+                    (prefs.getInt("knox_gesture_count", 0) + count).coerceAtMost(Int.MAX_VALUE - 1)
+                ).apply()
+            } catch (_: Exception) { }
+        }
+        return accepted
+    }
+
     private fun dispatch(path: Path, durationMs: Long): Boolean {
         if (instance !== this || !::macroEngine.isInitialized) return false
         val accepted = try {
