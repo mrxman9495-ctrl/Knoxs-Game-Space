@@ -7,10 +7,11 @@ import com.xeno.knoxsgamespace.core.Constants
 import com.xeno.knoxsgamespace.data.MacroEvent
 import com.xeno.knoxsgamespace.data.MacroProfile
 import com.xeno.knoxsgamespace.services.MacroAccessibilityService
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Plays TAP, HOLD and SWIPE macro events through AccessibilityService.
- * Waits for each gesture callback before advancing to the next event.
+ * Sequential macro playback through the user-enabled Accessibility service.
+ * A cancelled or rejected gesture stops playback instead of silently advancing.
  */
 class MacroEngine(
     private val service: MacroAccessibilityService,
@@ -24,15 +25,10 @@ class MacroEngine(
     private var onDone: (() -> Unit)? = null
 
     fun play(profile: MacroProfile, onComplete: () -> Unit) {
-        if (!stopped) {
+        if (!stopped || profile.events.isEmpty()) {
             onComplete()
             return
         }
-        if (profile.events.isEmpty()) {
-            onComplete()
-            return
-        }
-
         stopped = false
         generation++
         currentProfile = profile
@@ -58,15 +54,19 @@ class MacroEngine(
         }
 
         val event = profile.events[currentIndex]
-        dispatch(event, token) {
+        dispatch(event, token) { success ->
             if (stopped || token != generation) return@dispatch
+            if (!success) {
+                finish(token)
+                return@dispatch
+            }
             currentIndex++
             val delay = event.delayAfterMs.coerceIn(0L, 60_000L)
             handler.postDelayed({ playNext(token) }, delay)
         }
     }
 
-    private fun dispatch(event: MacroEvent, token: Int, onComplete: () -> Unit) {
+    private fun dispatch(event: MacroEvent, token: Int, result: (Boolean) -> Unit) {
         if (stopped || token != generation) return
 
         val path = Path()
@@ -91,14 +91,14 @@ class MacroEngine(
                 .addStroke(GestureDescription.StrokeDescription(path, 0L, duration))
                 .build()
         } catch (_: Exception) {
-            onComplete()
+            result(false)
             return
         }
 
-        val completed = java.util.concurrent.atomic.AtomicBoolean(false)
-        fun completeOnce() {
+        val completed = AtomicBoolean(false)
+        fun finishGesture(success: Boolean) {
             if (completed.compareAndSet(false, true) && !stopped && token == generation) {
-                onComplete()
+                result(success)
             }
         }
 
@@ -107,18 +107,18 @@ class MacroEngine(
                 gesture,
                 object : android.accessibilityservice.AccessibilityService.GestureResultCallback() {
                     override fun onCompleted(gestureDescription: GestureDescription?) {
-                        completeOnce()
+                        finishGesture(true)
                     }
 
                     override fun onCancelled(gestureDescription: GestureDescription?) {
-                        completeOnce()
+                        finishGesture(false)
                     }
                 },
                 handler
             )
-            if (!accepted) completeOnce()
+            if (!accepted) finishGesture(false)
         } catch (_: Exception) {
-            completeOnce()
+            finishGesture(false)
         }
     }
 
