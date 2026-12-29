@@ -69,6 +69,12 @@ class ProfilesFragment : Fragment() {
                     is Long -> { type = "L"; raw = value.toString() }
                     is Boolean -> { type = "B"; raw = value.toString() }
                     is Float -> { type = "F"; raw = value.toString() }
+                    is Set<*> -> {
+                        type = "SS"
+                        raw = value.filterIsInstance<String>().map {
+                            Base64.encodeToString(it.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+                        }.joinToString(",")
+                    }
                     else -> return@forEach
                 }
                 val k = Base64.encodeToString(key.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
@@ -83,28 +89,52 @@ class ProfilesFragment : Fragment() {
 
     private fun importBackup(uri: Uri) {
         try {
-            val text = requireContext().contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            val source = requireContext().contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 ?: error("Cannot read backup")
-            val lines = text.lineSequence().toList()
+            require(source.length <= 2_000_000) { "Backup file is too large" }
+            val lines = source.lineSequence().toList()
             require(lines.firstOrNull() == "KNOX_BACKUP|1") { "Invalid KNOX backup file" }
+            require(lines.size <= 10001) { "Too many backup entries" }
+
+            // Parse and validate everything before clearing or changing existing preferences.
+            val restored = linkedMapOf<String, Any>()
+            lines.drop(1).filter { it.isNotBlank() }.forEach { line ->
+                val parts = line.split("|", limit = 3)
+                require(parts.size == 3) { "Malformed backup entry" }
+                val key = String(Base64.decode(parts[1], Base64.DEFAULT), Charsets.UTF_8)
+                val value = String(Base64.decode(parts[2], Base64.DEFAULT), Charsets.UTF_8)
+                require(key.isNotBlank() && key.length <= 256) { "Invalid preference key" }
+                val parsed: Any = when (parts[0]) {
+                    "S" -> value
+                    "I" -> value.toIntOrNull() ?: error("Invalid integer value for $key")
+                    "L" -> value.toLongOrNull() ?: error("Invalid long value for $key")
+                    "B" -> value.toBooleanStrictOrNull() ?: error("Invalid boolean value for $key")
+                    "F" -> value.toFloatOrNull()?.takeIf { it.isFinite() } ?: error("Invalid float value for $key")
+                    "SS" -> if (value.isBlank()) emptySet<String>() else value.split(",").map {
+                        String(Base64.decode(it, Base64.DEFAULT), Charsets.UTF_8)
+                    }.toSet()
+                    else -> error("Unsupported backup value type")
+                }
+                restored[key] = parsed
+            }
+
             val editor = requireContext().getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE).edit().clear()
-            lines.drop(1).forEach { line ->
-                val p = line.split("|", limit = 3)
-                if (p.size != 3) return@forEach
-                val key = String(Base64.decode(p[1], Base64.DEFAULT), Charsets.UTF_8)
-                val value = String(Base64.decode(p[2], Base64.DEFAULT), Charsets.UTF_8)
-                when (p[0]) {
-                    "S" -> editor.putString(key, value)
-                    "I" -> value.toIntOrNull()?.let { editor.putInt(key, it) }
-                    "L" -> value.toLongOrNull()?.let { editor.putLong(key, it) }
-                    "B" -> editor.putBoolean(key, value.toBoolean())
-                    "F" -> value.toFloatOrNull()?.let { editor.putFloat(key, it) }
+            restored.forEach { (key, value) ->
+                when (value) {
+                    is String -> editor.putString(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>())
                 }
             }
             check(editor.commit()) { "Could not save imported settings" }
             refreshProfileCounts()
             toast("Backup restored")
-        } catch (e: Exception) { toast("Import failed: ${e.message ?: "unknown error"}") }
+        } catch (e: Exception) {
+            toast("Import failed; existing profiles were not changed: ${e.message ?: "invalid backup"}")
+        }
     }
 
     private fun toast(message: String) = Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
