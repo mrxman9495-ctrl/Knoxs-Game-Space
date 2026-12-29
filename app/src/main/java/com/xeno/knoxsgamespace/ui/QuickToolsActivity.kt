@@ -41,7 +41,7 @@ class QuickToolsActivity : Activity() {
         root.addView(TextView(this).apply { text="KNOX QUICK GAMING TOOLS"; textSize=22f; setTextColor(0xFF50FF96.toInt()) })
         status = TextView(this).apply { text="Ready"; textSize=16f; setTextColor(-1); setPadding(0,dp(16),0,dp(16)) }
         root.addView(status)
-        addButton(root,"Start Stopwatch") { if (!watchRunning) { watchStarted=System.currentTimeMillis(); watchRunning=true; handler.post(ticker) } }
+        addButton(root,"Start Stopwatch") { if (!watchRunning) { watchStarted=System.currentTimeMillis(); watchRunning=true } }
         addButton(root,"Pause Stopwatch") { if(watchRunning){watchAccumulated+=System.currentTimeMillis()-watchStarted;watchRunning=false};status.text="Stopwatch: ${format(watchAccumulated)}" }
         addButton(root,"Reset Stopwatch") { watchAccumulated=0;watchRunning=false;status.text="Stopwatch: 00:00:00" }
         addButton(root,"Start Session Timer") { sessionStarted=System.currentTimeMillis();getPreferences(0).edit().putLong("session_started",sessionStarted).apply();status.text="Session started" }
