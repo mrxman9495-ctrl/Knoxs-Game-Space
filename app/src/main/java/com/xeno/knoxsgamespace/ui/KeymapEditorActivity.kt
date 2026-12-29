@@ -2,6 +2,7 @@ package com.xeno.knoxsgamespace.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.app.AlertDialog
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
@@ -44,10 +45,27 @@ class KeymapEditorActivity : AppCompatActivity() {
             val pm = PermissionManager(this)
             if (!pm.hasOverlayPermission()) { pm.openOverlaySettings(); toast("Grant overlay permission then press Save again"); return@setOnClickListener }
             if (!pm.hasAccessibilityPermission()) { pm.openAccessibilitySettings(); toast("Enable Accessibility then press Save again"); return@setOnClickListener }
-            try { startForegroundService(Intent(this, KeymapOverlayService::class.java)); toast("Layout saved with ${updatedProfile.buttons.size} buttons; overlay started") }
+            try { stopService(Intent(this, KeymapOverlayService::class.java)); startForegroundService(Intent(this, KeymapOverlayService::class.java)); toast("Layout saved with ${updatedProfile.buttons.size} buttons; overlay started") }
             catch (_: Exception) { toast("Could not start overlay") }
         }
         findViewById<Button>(R.id.btnStop).setOnClickListener { stopService(Intent(this, KeymapOverlayService::class.java)) }
+        val root = findViewById<Button>(R.id.btnStop).parent as android.widget.LinearLayout
+        root.addView(Button(this).apply { text="Load Saved Layout"; setOnClickListener { loadLayout(name) } })
+        root.addView(Button(this).apply { text="Show Layout Controls"; setOnClickListener { showLayouts() } })
+    }
+    private fun loadLayout(name: EditText) {
+        val list=KeymapSerializer.deserialize(prefs.getString(Constants.KEY_KEYMAP_PROFILES,"").orEmpty())
+        if(list.isEmpty()){toast("No saved layouts");return}
+        AlertDialog.Builder(this).setTitle("Choose layout").setItems(list.map{it.name}.toTypedArray()){_,which->
+            val profile=list[which];name.setText(profile.name)
+            prefs.edit().putString(Constants.KEY_ACTIVE_PROFILE,profile.name).apply()
+            toast("Selected ${profile.name} (${profile.buttons.size} controls)")
+        }.setNegativeButton("Cancel",null).show()
+    }
+    private fun showLayouts() {
+        val list=KeymapSerializer.deserialize(prefs.getString(Constants.KEY_KEYMAP_PROFILES,"").orEmpty())
+        val summary=list.joinToString("\\n\\n"){p->"${p.name} — ${p.buttons.size} controls\\n"+p.buttons.joinToString("\\n"){b->"${b.label}: ${b.type} at ${b.x},${b.y}"}}
+        AlertDialog.Builder(this).setTitle("Saved layouts").setMessage(summary.ifBlank{"No saved layouts"}).setPositiveButton("OK",null).show()
     }
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 }
