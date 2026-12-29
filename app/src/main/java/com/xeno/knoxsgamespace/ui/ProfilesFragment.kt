@@ -61,8 +61,9 @@ class ProfilesFragment : Fragment() {
             Keymap profiles: $keymaps
             Macro profiles: $macros
             Crosshair profiles: $crosshairs
-            Tap configuration: $tapProfiles
+            Tap profiles: $tapProfiles
             Sensitivity profiles: $sensitivities
+            Game session presets: $gamePresets
         """.trimIndent()
     }
 
