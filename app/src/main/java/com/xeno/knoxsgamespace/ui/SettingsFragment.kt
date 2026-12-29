@@ -39,7 +39,11 @@ class SettingsFragment : Fragment() {
             permissionManager?.openUsageAccessSettings()
         }
 
-        view.findViewById<Button>(R.id.btnFullPermissions).setOnClickListener {\n            startActivity(Intent(requireContext(), PermissionsActivity::class.java))\n        }\n\n        refreshPermissionStatus()
+        view.findViewById<Button>(R.id.btnFullPermissions).setOnClickListener {
+            startActivity(Intent(requireContext(), PermissionsActivity::class.java))
+        }
+
+        refreshPermissionStatus()
     }
 
     override fun onResume() {
