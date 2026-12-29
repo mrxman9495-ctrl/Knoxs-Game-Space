@@ -80,9 +80,9 @@ class GameModeActivity:Activity(){
         if(!Settings.System.canWrite(this)){startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:$packageName")));return}
         val oldTimeout=prefs.getInt("previous_screen_timeout",-1)
         val oldBrightness=prefs.getInt("previous_screen_brightness",-1)
-        if(oldTimeout>0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,oldTimeout)
-        if(oldBrightness>0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,oldBrightness)
-        if(oldTimeout>0 || oldBrightness>0){prefs.edit().remove("previous_screen_timeout").remove("previous_screen_brightness").apply();toast("Previous brightness and screen timeout restored")}else toast("No saved system settings to restore")
+        if(oldTimeout>=0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,oldTimeout)
+        if(oldBrightness>=0)Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,oldBrightness)
+        if(oldTimeout>=0 || oldBrightness>=0){prefs.edit().remove("previous_screen_timeout").remove("previous_screen_brightness").apply();toast("Previous brightness and screen timeout restored")}else toast("No saved system settings to restore")
     }
     private fun applyDnd(){
         val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
