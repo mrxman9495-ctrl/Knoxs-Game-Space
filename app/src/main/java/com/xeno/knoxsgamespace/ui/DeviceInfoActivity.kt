@@ -14,6 +14,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.xeno.knoxsgamespace.engine.DeviceMonitor
+import com.xeno.knoxsgamespace.core.PermissionManager
 import java.util.ArrayDeque
 import java.util.Locale
 
@@ -33,6 +34,32 @@ class DeviceInfoActivity:Activity(){
         graph=TelemetryGraph();root.addView(TextView(this).apply{text="LIVE DEVICE GRAPH (CPU / RAM %)";setTextColor(0xFF50FF96.toInt());setPadding(0,dp(12),0,dp(6))})
         root.addView(graph,LinearLayout.LayoutParams(-1,dp(180)))
         root.addView(Button(this).apply{text="Refresh Metrics";setOnClickListener{refresh()}})
+        root.addView(Button(this).apply {
+            text = if (getSharedPreferences("knox_prefs", MODE_PRIVATE).getBoolean("fps_root_enabled", false))
+                "Disable Root SurfaceFlinger FPS" else "Enable Root SurfaceFlinger FPS (optional)"
+            setOnClickListener {
+                val prefs = getSharedPreferences("knox_prefs", MODE_PRIVATE)
+                if (prefs.getBoolean("fps_root_enabled", false)) {
+                    prefs.edit().putBoolean("fps_root_enabled", false).apply()
+                    text = "Enable Root SurfaceFlinger FPS (optional)"
+                    android.widget.Toast.makeText(this@DeviceInfoActivity, "Root FPS sampling disabled", android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    text = "Waiting for root approval..."
+                    PermissionManager(this@DeviceInfoActivity).requestRoot { granted ->
+                        runOnUiThread {
+                            if (isFinishing) return@runOnUiThread
+                            prefs.edit().putBoolean("fps_root_enabled", granted).apply()
+                            text = if (granted) "Disable Root SurfaceFlinger FPS" else "Enable Root SurfaceFlinger FPS (optional)"
+                            android.widget.Toast.makeText(
+                                this@DeviceInfoActivity,
+                                if (granted) "Root approved. Monitor can sample SurfaceFlinger display cadence." else "Root was not granted",
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            }
+        })
         root.addView(Button(this).apply{text="Clear KNOX App Memory";setOnClickListener{System.gc();refresh()}})
         root.addView(Button(this).apply{text="Open Android App Storage Settings";setOnClickListener{startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")))}})
         root.addView(Button(this).apply{text="Close";setOnClickListener{finish()}})
@@ -55,6 +82,7 @@ class DeviceInfoActivity:Activity(){
             Battery: ${s.batteryPercent}%
             Battery temperature: ${if(s.batteryTempC>=0)String.format(Locale.getDefault(),"%.1f°C",s.batteryTempC) else "Unavailable"}
             Thermal status: $thermal
+            Root SurfaceFlinger sampling: ${if(getSharedPreferences("knox_prefs", MODE_PRIVATE).getBoolean("fps_root_enabled", false)) "Enabled (display cadence, not per-game FPS)" else "Disabled"}
 
             Visible process list (Android-limited):
             $processes
