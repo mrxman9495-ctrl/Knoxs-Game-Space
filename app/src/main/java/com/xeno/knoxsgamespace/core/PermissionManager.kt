@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import java.util.concurrent.TimeUnit
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 
@@ -49,8 +50,14 @@ class PermissionManager(private val ctx: Context) {
         Thread {
             val granted = try {
                 val process = Runtime.getRuntime().exec(arrayOf("su", "-c", "id"))
-                val output = process.inputStream.bufferedReader().readText()
-                process.waitFor() == 0 && output.contains("uid=0")
+                val finished = process.waitFor(15, TimeUnit.SECONDS)
+                if (!finished) {
+                    process.destroyForcibly()
+                    false
+                } else {
+                    val output = process.inputStream.bufferedReader().use { it.readText() }
+                    process.exitValue() == 0 && output.contains("uid=0")
+                }
             } catch (_: Exception) { false }
             onResult(granted)
         }.start()
