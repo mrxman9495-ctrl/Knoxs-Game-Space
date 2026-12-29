@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -51,6 +52,8 @@ class MonitorService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val worker: ExecutorService = Executors.newSingleThreadExecutor()
     @Volatile private var destroyed = false
+    private var lastRootSampleAt = 0L
+    private var lastRootFps = -1
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -61,7 +64,11 @@ class MonitorService : Service() {
                 // Root sampling is opt-in and only runs after the user explicitly approved su.
                 val rootSampling = getSharedPreferences(Constants.PREFS, MODE_PRIVATE)
                     .getBoolean("fps_root_enabled", false)
-                val surfaceFlingerFps = if (rootSampling) fpsReader.readSurfaceFlingerFps() else -1
+                if (rootSampling && SystemClock.elapsedRealtime() - lastRootSampleAt >= 2000L) {
+                    lastRootSampleAt = SystemClock.elapsedRealtime()
+                    lastRootFps = fpsReader.readSurfaceFlingerFps()
+                }
+                val surfaceFlingerFps = if (rootSampling) lastRootFps else -1
                 mainHandler.post {
                     if (!destroyed && monitorView != null) {
                         render(snapshot, estimatedFps, surfaceFlingerFps)
