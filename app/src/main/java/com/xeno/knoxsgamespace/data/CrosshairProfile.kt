@@ -40,7 +40,9 @@ object CrosshairSerializer {
     fun deserialize(raw: String): List<CrosshairProfile> {
         if (raw.isBlank()) return emptyList()
         val versioned = raw.lineSequence().firstOrNull() == VERSION
-        return raw.lineSequence().drop(if (versioned) 1 else 0).mapNotNull { line ->
+        val records = if (versioned) raw.lineSequence().drop(1).toList()
+            else raw.split("====").map { it.trim() }
+        return records.asSequence().mapNotNull { line ->
             val p = line.trim().split("|")
             if (p.size < 10 || p[0] != "PROFILE") return@mapNotNull null
             val name = runCatching { if (versioned) decode(p[1]) else p[1].replace("/", "|") }
