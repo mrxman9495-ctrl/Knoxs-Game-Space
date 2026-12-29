@@ -1,5 +1,6 @@
-# KNOX'S GAME SPACE
+# Knox's Game Space
+By XENO Technology. All features free, no VIP.
 
-Fresh project workspace.
+Clean legit game companion: game library and one-tap launch, floating panel (volume/brightness), device monitor (battery, temperature, RAM, storage), ping test, sensitivity profiles, session timer and playtime, Do Not Disturb shortcut, keep-screen-on, profile backup export/import.
 
-The previous implementation has been archived on `backup-before-today-code-cleanup`. New implementation will be built from a clean baseline after the GG Game Space reference APK is reviewed.
+No macro, no auto-tap, no crosshair, no recoil control, no aim assist, no game modification. Ban-safe design.
