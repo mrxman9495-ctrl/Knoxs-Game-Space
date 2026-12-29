@@ -60,6 +60,7 @@ class MacroEditorActivity : AppCompatActivity() {
         addButton(root,"Remove Last Event"){if(events.isNotEmpty()){events.removeAt(events.lastIndex);renderEvents()}}
         addButton(root,"Clear Events"){events.clear();renderEvents()}
         addButton(root,"Load Saved Macro"){loadSavedMacro()}
+        addButton(root,"Delete Saved Macro"){deleteSavedMacro()}
         renderEvents()
     }
 
@@ -90,6 +91,23 @@ class MacroEditorActivity : AppCompatActivity() {
             val selected=list[which];events.clear();events.addAll(selected.events);nameInput.setText(selected.name);repeatInput.setText(selected.repeatCount.toString());loopInput.isChecked=selected.loop;renderEvents();toast("Loaded ${selected.name}")
         }.setNegativeButton("Cancel",null).show()
     }
+    private fun deleteSavedMacro() {
+        val list = MacroSerializer.deserialize(prefs.getString(Constants.KEY_MACRO_PROFILES, "").orEmpty())
+        if (list.isEmpty()) { toast("No saved macros"); return }
+        AlertDialog.Builder(this).setTitle("Delete saved macro")
+            .setItems(list.map { it.name }.toTypedArray()) { _, which ->
+                val selected = list[which]
+                val remaining = list.filterNot { it.name == selected.name }
+                prefs.edit().putString(Constants.KEY_MACRO_PROFILES, MacroSerializer.serialize(remaining)).apply()
+                if (nameInput.text.toString().trim() == selected.name) {
+                    nameInput.setText("")
+                    events.clear()
+                    renderEvents()
+                }
+                toast("Deleted ${selected.name}")
+            }.setNegativeButton("Cancel", null).show()
+    }
+
     private fun playMacro() {
         val list=MacroSerializer.deserialize(prefs.getString(Constants.KEY_MACRO_PROFILES,"").orEmpty())
         val profile=list.lastOrNull{it.name==nameInput.text.toString().trim()}?:list.lastOrNull()
