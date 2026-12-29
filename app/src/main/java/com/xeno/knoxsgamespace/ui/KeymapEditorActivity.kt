@@ -64,7 +64,7 @@ class KeymapEditorActivity : AppCompatActivity() {
     }
     private fun showLayouts() {
         val list=KeymapSerializer.deserialize(prefs.getString(Constants.KEY_KEYMAP_PROFILES,"").orEmpty())
-        val summary=list.joinToString("\\n\\n"){p->"${p.name} — ${p.buttons.size} controls\\n"+p.buttons.joinToString("\\n"){b->"${b.label}: ${b.type} at ${b.x},${b.y}"}}
+        val summary=list.joinToString("\n\n"){p->"${p.name} — ${p.buttons.size} controls\n"+p.buttons.joinToString("\n"){b->"${b.label}: ${b.type} at ${b.x},${b.y}"}}
         AlertDialog.Builder(this).setTitle("Saved layouts").setMessage(summary.ifBlank{"No saved layouts"}).setPositiveButton("OK",null).show()
     }
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
