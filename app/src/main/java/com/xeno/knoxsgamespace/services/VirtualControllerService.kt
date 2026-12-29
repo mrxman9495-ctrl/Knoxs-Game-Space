@@ -55,6 +55,7 @@ class VirtualControllerService : Service() {
         row(root,listOf("←" to {move(-dp(24),0)},"TAP" to {tap()},"→" to {move(dp(24),0)}))
         row(root,listOf("↓" to {move(0,dp(24))}))
         row(root,listOf("SCROLL ↑" to {scroll(-1)},"SCROLL ↓" to {scroll(1)}))
+        row(root,listOf("LONG PRESS" to {longPress()}))
         row(root,listOf("DRAG / FREE LOOK" to {freeLook()},"CLOSE" to {stopSelf()}))
         val p=params(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL)
         p.gravity=Gravity.BOTTOM or Gravity.END;p.x=dp(12);p.y=dp(90)
@@ -72,6 +73,7 @@ class VirtualControllerService : Service() {
         try{wm.updateViewLayout(v,p)}catch(_:Exception){}
     }
     private fun tap(){if(MacroAccessibilityService.instance?.dispatchTap(pointerX,pointerY,55L)!=true)android.widget.Toast.makeText(this,"Enable KNOX Accessibility first",0).show()}
+    private fun longPress(){if(MacroAccessibilityService.instance?.dispatchTap(pointerX,pointerY,900L)!=true)android.widget.Toast.makeText(this,"Enable KNOX Accessibility first",0).show()}
     private fun scroll(direction:Int){val endY=(pointerY+direction*dp(180)).coerceIn(0,resources.displayMetrics.heightPixels-1);MacroAccessibilityService.instance?.dispatchSwipe(pointerX,pointerY,pointerX,endY,280L)}
     private fun freeLook(){val x2=(pointerX+dp(130)).coerceIn(0,resources.displayMetrics.widthPixels-1);val y2=(pointerY-dp(60)).coerceIn(0,resources.displayMetrics.heightPixels-1);MacroAccessibilityService.instance?.dispatchSwipe(pointerX,pointerY,x2,y2,420L)}
     private fun params(w:Int,h:Int,flags:Int)=WindowManager.LayoutParams(w,h,if(Build.VERSION.SDK_INT>=26)WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,flags,PixelFormat.TRANSLUCENT)
