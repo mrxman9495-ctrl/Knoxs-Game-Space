@@ -32,6 +32,9 @@ class KeymapOverlayService : Service() {
     private val addedViews = mutableListOf<View>()
     private val handler = Handler(Looper.getMainLooper())
     private var destroyed = false
+    private data class PendingTap(val x: Int, val y: Int, val durationMs: Long)
+    private val activePresses = mutableMapOf<String, PendingTap>()
+    private val completedPresses = mutableListOf<PendingTap>()
 
     override fun onCreate() {
         super.onCreate()
@@ -123,6 +126,11 @@ class KeymapOverlayService : Service() {
                     startWindowY = params.y
                     dragging = false
                     repeatFired = false
+                    if (button.target == "tap" && button.type != "repeat") {
+                        synchronized(activePresses) {
+                            activePresses[button.id] = PendingTap(centerX, centerY, 55L)
+                        }
+                    }
                     if (button.target == "tap" && button.type == "repeat") {
                         val task = object : Runnable {
                             override fun run() {
@@ -157,18 +165,24 @@ class KeymapOverlayService : Service() {
                     stopRepeating()
                     if (dragging) {
                         persistPosition(button.id, centerX, centerY)
+                        finishPress(button.id, null)
                     } else if (button.target == "tap") {
                         val duration = if (button.type == "hold")
                             (event.eventTime - downAt).coerceIn(100L, 2000L) else 55L
-                        if (button.type != "repeat" || !repeatFired) {
-                            val accepted = MacroAccessibilityService.instance?.dispatchTap(centerX, centerY, duration) == true
-                            if (!accepted) Toast.makeText(this, "Enable KNOX Accessibility to send gestures", Toast.LENGTH_SHORT).show()
+                        if (button.type == "repeat") {
+                            if (!repeatFired) {
+                                val accepted = MacroAccessibilityService.instance?.dispatchTap(centerX, centerY, duration) == true
+                                if (!accepted) Toast.makeText(this, "Enable KNOX Accessibility to send gestures", Toast.LENGTH_SHORT).show()
+                            }
+                        } else {
+                            finishPress(button.id, PendingTap(centerX, centerY, duration))
                         }
                     }
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     stopRepeating()
+                    finishPress(button.id, null)
                     true
                 }
                 else -> true
@@ -180,6 +194,28 @@ class KeymapOverlayService : Service() {
             addedViews.add(view)
         } catch (_: Exception) {
             // Continue rendering the other controls if one view cannot be attached.
+        }
+    }
+
+    /**
+     * Coalesces overlapping button presses into one multi-stroke Accessibility gesture.
+     * This lets two or more keymap controls be pressed together instead of cancelling
+     * the previous gesture with a second dispatchGesture() call.
+     */
+    private fun finishPress(buttonId: String, tap: PendingTap?) {
+        val batch: List<PendingTap>
+        synchronized(activePresses) {
+            activePresses.remove(buttonId)
+            if (tap != null) completedPresses.add(tap)
+            if (activePresses.isNotEmpty()) return
+            batch = completedPresses.toList()
+            completedPresses.clear()
+        }
+        if (batch.isNotEmpty()) {
+            val accepted = MacroAccessibilityService.instance?.dispatchSimultaneousTaps(
+                batch.map { Triple(it.x, it.y, it.durationMs) }
+            ) == true
+            if (!accepted) Toast.makeText(this, "Enable KNOX Accessibility to send gestures", Toast.LENGTH_SHORT).show()
         }
     }
 
