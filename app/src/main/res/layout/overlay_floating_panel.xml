@@ -2,39 +2,33 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content" android:layout_height="wrap_content"
     android:orientation="vertical" android:gravity="center_horizontal">
-
     <LinearLayout
-        android:id="@+id/bubble"
-        android:layout_width="56dp" android:layout_height="56dp"
+        android:id="@+id/bubble" android:layout_width="54dp" android:layout_height="54dp"
         android:orientation="vertical" android:gravity="center"
-        android:background="@drawable/bg_neon_stroke">
+        android:background="@drawable/bg_neon_stroke" android:contentDescription="Open KNOX floating game panel">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="K" android:textColor="@color/neon_green"
-            android:textStyle="bold" android:textSize="20sp"/>
+            android:text="K" android:textColor="@color/neon_green" android:textStyle="bold" android:textSize="20sp"/>
     </LinearLayout>
-
     <LinearLayout
-        android:id="@+id/panelContainer"
-        android:visibility="gone"
+        android:id="@+id/panelContainer" android:visibility="gone"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:padding="8dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginTop="6dp">
-
-        <ImageButton android:id="@+id/btnCrosshair"
-            android:layout_width="40dp" android:layout_height="40dp"
-            android:background="@null" android:src="@android:drawable/ic_menu_mylocation"/>
-        <ImageButton android:id="@+id/btnMonitor"
-            android:layout_width="40dp" android:layout_height="40dp"
-            android:background="@null" android:src="@android:drawable/ic_menu_info_details"/>
-        <ImageButton android:id="@+id/btnKeymap"
-            android:layout_width="40dp" android:layout_height="40dp"
-            android:background="@null" android:src="@android:drawable/ic_menu_edit"/>
-        <ImageButton android:id="@+id/btnTap"
-            android:layout_width="40dp" android:layout_height="40dp"
-            android:background="@null" android:src="@android:drawable/ic_media_play"/>
-        <ImageButton android:id="@+id/btnClose"
-            android:layout_width="40dp" android:layout_height="40dp"
-            android:background="@null" android:src="@android:drawable/ic_menu_close_clear_cancel"/>
+        android:orientation="vertical" android:padding="7dp"
+        android:background="@drawable/bg_card" android:layout_marginTop="6dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="KNOX IN-GAME CONTROLS" android:textColor="@color/neon_green"
+            android:textStyle="bold" android:textSize="11sp" android:padding="4dp"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+            <ImageButton android:id="@+id/btnCrosshair" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Toggle crosshair" android:background="@null" android:src="@android:drawable/ic_menu_mylocation"/>
+            <ImageButton android:id="@+id/btnMonitor" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Toggle device monitor" android:background="@null" android:src="@android:drawable/ic_menu_info_details"/>
+            <ImageButton android:id="@+id/btnKeymap" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Toggle key mapping" android:background="@null" android:src="@android:drawable/ic_menu_edit"/>
+            <ImageButton android:id="@+id/btnTap" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Toggle crazy tap" android:background="@null" android:src="@android:drawable/ic_media_play"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+            <ImageButton android:id="@+id/btnController" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Toggle virtual controller" android:background="@null" android:src="@android:drawable/ic_menu_directions"/>
+            <ImageButton android:id="@+id/btnFilter" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Toggle screen filter" android:background="@null" android:src="@android:drawable/ic_menu_gallery"/>
+            <ImageButton android:id="@+id/btnApp" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Open KNOX app" android:background="@null" android:src="@android:drawable/ic_menu_view"/>
+            <ImageButton android:id="@+id/btnCollapse" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Collapse floating panel" android:background="@null" android:src="@android:drawable/arrow_up_float"/>
+            <ImageButton android:id="@+id/btnClose" android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="Close floating panel" android:background="@null" android:src="@android:drawable/ic_menu_close_clear_cancel"/>
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>
