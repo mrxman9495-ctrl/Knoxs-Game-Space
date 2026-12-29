@@ -40,9 +40,13 @@ class CrazyTapService : Service() {
                 return
             }
 
-            try {
+            val accepted = try {
                 accessibility.dispatchTap(tapX, tapY, 40L)
             } catch (_: Exception) {
+                false
+            }
+            if (!accepted) {
+                // Do not consume a finite tap count when Android rejects the gesture.
                 stopSelf()
                 return
             }
@@ -64,11 +68,16 @@ class CrazyTapService : Service() {
         startForeground(Constants.NOTIF_ID_TAP, buildNotification())
 
         val prefs = getSharedPreferences(Constants.PREFS, MODE_PRIVATE)
-        tapX = prefs.getInt("tap_x", 500).coerceAtLeast(0)
-        tapY = prefs.getInt("tap_y", 500).coerceAtLeast(0)
-        intervalMs = prefs.getLong("tap_interval", 100L).coerceIn(10L, 60_000L)
+        val metrics = resources.displayMetrics
+        tapX = prefs.getInt("tap_x", 500).coerceIn(0, (metrics.widthPixels - 1).coerceAtLeast(0))
+        tapY = prefs.getInt("tap_y", 500).coerceIn(0, (metrics.heightPixels - 1).coerceAtLeast(0))
+        intervalMs = prefs.getLong("tap_interval", 100L).coerceIn(20L, 60_000L)
         remaining = prefs.getInt("tap_count", 0).coerceAtLeast(0)
 
+        if (MacroAccessibilityService.instance == null) {
+            stopSelf()
+            return
+        }
         running = true
         handler.post(runnable)
     }
