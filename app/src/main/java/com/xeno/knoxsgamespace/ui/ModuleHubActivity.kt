@@ -94,6 +94,7 @@ class ModuleHubActivity : Activity() {
                 return
             }
             "Free Fire Sensitivity" -> SensitivityActivity::class.java
+            "Screen Filters", "Screen Magnifier" -> ScreenFilterActivity::class.java
             "Overlay Permission", "Accessibility Service", "Usage Access", "Shizuku / ADB / Wireless Debugging", "Root Access" -> PermissionsActivity::class.java
             else -> {
                 Toast.makeText(this, "$name module is listed; its full engine is still being built.", Toast.LENGTH_LONG).show()
