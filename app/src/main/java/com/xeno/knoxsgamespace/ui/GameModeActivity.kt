@@ -37,7 +37,9 @@ class GameModeActivity:Activity(){
         info=TextView(this).apply{setTextColor(-1);setPadding(0,dp(12),0,dp(12))};root.addView(info)
         listOf("Performance","Balanced","Battery Saver").forEach{preset->root.addView(Button(this).apply{text="Select $preset";setOnClickListener{selectedPreset=preset;info.text="Selected preset: $preset";}})}
         root.addView(Button(this).apply{text="Save Preset for Selected Game";setOnClickListener{savePreset()}})
-        root.addView(Button(this).apply{text="Apply Do Not Disturb";setOnClickListener{applyDnd()}})
+        root.addView(Button(this).apply{text="Apply Saved Preset to Android";setOnClickListener{applySavedPreset()}})
+        root.addView(Button(this).apply{text="Restore Previous Screen Timeout";setOnClickListener{restoreTimeout()}})
+        root.addView(Button(this).apply{text="Apply Do Not Disturb Only";setOnClickListener{applyDnd()}})
         root.addView(Button(this).apply{text="Open Display Settings";setOnClickListener{startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))}})
         root.addView(Button(this).apply{text="Launch Selected Game";setOnClickListener{val game=games.getOrNull(spinner.selectedItemPosition);if(game==null||!GameLibraryManager(this@GameModeActivity).launchGame(game.packageName))toast("Could not launch selected game")}})
         root.addView(Button(this).apply{text="Close";setOnClickListener{finish()}})
@@ -50,6 +52,34 @@ class GameModeActivity:Activity(){
         prefs.edit().putString("game_preset_${game.packageName}",selectedPreset).putInt("game_brightness_${game.packageName}",values.first).putBoolean("game_keep_screen_${game.packageName}",values.second).putBoolean("game_dnd_${game.packageName}",values.third).apply()
         info.text="Saved $selectedPreset for ${game.label}\nBrightness target: ${values.first}/255\nKeep-screen preference: ${values.second}\nDND preference: ${values.third}"
         toast("Game preset saved")
+    }
+    private fun applySavedPreset(){
+        val game=games.getOrNull(spinner.selectedItemPosition)?:run{toast("No game selected");return}
+        val brightness=prefs.getInt("game_brightness_${game.packageName}",-1)
+        val keep=prefs.getBoolean("game_keep_screen_${game.packageName}",false)
+        val dnd=prefs.getBoolean("game_dnd_${game.packageName}",false)
+        if(brightness<0){toast("Save a preset for this game first");return}
+        if(!Settings.System.canWrite(this)){
+            startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:$packageName")))
+            toast("Allow Modify System Settings, then apply again");return
+        }
+        try{
+            if(!prefs.contains("previous_screen_timeout"))prefs.edit().putInt("previous_screen_timeout",Settings.System.getInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,60000)).apply()
+            Settings.System.putInt(contentResolver,Settings.System.SCREEN_BRIGHTNESS,brightness.coerceIn(10,255))
+            Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,if(keep)1800000 else 60000)
+            if(dnd){
+                val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                if(nm.isNotificationPolicyAccessGranted)nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                else startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            }
+            info.text="Applied saved preset: ${prefs.getString("game_preset_${game.packageName}","Custom")}\nBrightness and screen timeout updated. DND requested: $dnd"
+            toast("Android session settings applied")
+        }catch(e:Exception){toast("Could not apply settings: ${e.javaClass.simpleName}")}
+    }
+    private fun restoreTimeout(){
+        if(!Settings.System.canWrite(this)){startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:$packageName")));return}
+        val old=prefs.getInt("previous_screen_timeout",-1)
+        if(old>0){Settings.System.putInt(contentResolver,Settings.System.SCREEN_OFF_TIMEOUT,old);prefs.edit().remove("previous_screen_timeout").apply();toast("Previous screen timeout restored")}else toast("No saved timeout to restore")
     }
     private fun applyDnd(){
         val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
