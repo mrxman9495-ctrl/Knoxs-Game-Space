@@ -2,6 +2,8 @@ package com.xeno.knoxsgamespace.ui
 
 import android.app.Activity
 import android.graphics.Color
+import android.content.Intent
+import android.widget.Toast
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
@@ -74,10 +76,32 @@ class ModuleHubActivity : Activity() {
                 val card=LinearLayout(this).apply { orientation=1; setPadding(dp(12),dp(10),dp(12),dp(10)); setBackgroundColor(Color.rgb(22,29,35)) }
                 card.addView(TextView(this).apply { text="${item.name}  •  ${item.state}"; setTextColor(Color.WHITE); textSize=15f })
                 card.addView(TextView(this).apply { text=item.detail; setTextColor(Color.LTGRAY); textSize=12f; setPadding(0,dp(4),0,0) })
+                card.isClickable = true
+                card.setOnClickListener { openModule(item.name) }
                 root.addView(card,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(7) })
             }
         }
         root.addView(Button(this).apply { text="CLOSE"; setOnClickListener { finish() } })
     }
+    private fun openModule(name: String) {
+        val target = when (name) {
+            "Macro Recorder / Editor" -> MacroEditorActivity::class.java
+            "Key Mapping" -> KeymapEditorActivity::class.java
+            "Virtual Crosshair" -> CrosshairConfigActivity::class.java
+            "Crazy Tap" -> TapConfigActivity::class.java
+            "FPS Monitor", "Device Graph" -> {
+                Toast.makeText(this, "Use Tools → FPS / Device Monitor after granting Overlay.", Toast.LENGTH_LONG).show()
+                return
+            }
+            "Free Fire Sensitivity" -> SensitivityActivity::class.java
+            "Overlay Permission", "Accessibility Service", "Usage Access", "Shizuku / ADB / Wireless Debugging", "Root Access" -> PermissionsActivity::class.java
+            else -> {
+                Toast.makeText(this, "$name module is listed; its full engine is still being built.", Toast.LENGTH_LONG).show()
+                return
+            }
+        }
+        startActivity(Intent(this, target))
+    }
+
     private fun dp(v:Int)= (v*resources.displayMetrics.density).toInt()
 }
