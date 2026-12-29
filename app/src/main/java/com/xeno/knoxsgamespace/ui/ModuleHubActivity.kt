@@ -16,7 +16,7 @@ class ModuleHubActivity : Activity() {
         "GAME LIBRARY & BOOST" to listOf(
             Module("Game Library","Installed games, search, favourites and launch profiles.","CORE"),
             Module("Game Mode","Quick toggles for screen-on and Do Not Disturb.","PARTIAL"),
-            Module("Performance Booster","Device telemetry and user-controlled gaming utilities.","PARTIAL"),
+            Module("Performance Booster","CPU/GPU clock control is not exposed to ordinary apps; no false boost action is shown.","PLANNED"),
             Module("Clear Memory","Android-safe memory overview and app self-cleanup.","PARTIAL"),
             Module("Process Info","Visible process and device information where Android allows.","PARTIAL")
         ),
@@ -33,7 +33,7 @@ class ModuleHubActivity : Activity() {
             Module("Floating Gaming Panel","Quick-access floating controls.","PARTIAL"),
             Module("Virtual Crosshair","Visual overlay only; no game rendering modification.","PARTIAL"),
             Module("Screen Magnifier","Magnification and visual filter presets.","PLANNED"),
-            Module("Screen Filters","Hawkeye, Light, Night, Pure, Reverse, Sharpen and Sketch.","PLANNED"),
+            Module("Screen Filters","Local previews for Hawkeye, Light, Night, Pure, Reverse, Sharpen and Sketch.","PARTIAL"),
             Module("Screen Management","Brightness, orientation and screen utilities.","PLANNED"),
             Module("Screen Off","User-triggered lock shortcut; device policy may be required.","PLANNED")
         ),
@@ -48,7 +48,7 @@ class ModuleHubActivity : Activity() {
             Module("Free Fire Sensitivity","Saved per-game sensitivity profiles and notes.","PARTIAL"),
             Module("RC Adjustment","Profile-based calibration where supported.","PLANNED"),
             Module("Sound Effects / Equalizer","Android audio effects where supported.","PLANNED"),
-            Module("Profile Backup / Import","Export and restore local profiles.","AVAILABLE")
+            Module("Profile Backup / Import","Export and restore local profiles from the Profiles tab.","AVAILABLE")
         ),
         "QUICK UTILITIES" to listOf(
             Module("Do Not Disturb","Android DND after user approval.","AVAILABLE"),
@@ -94,9 +94,10 @@ class ModuleHubActivity : Activity() {
                 return
             }
             "Free Fire Sensitivity" -> SensitivityActivity::class.java
-            "Stopwatch / Timer", "Session Timer", "Keep Screen On", "Do Not Disturb", "Ping Test", "Game Mode", "Performance Booster" -> QuickToolsActivity::class.java
+            "Profile Backup / Import" -> { Toast.makeText(this, "Open the Profiles tab to export or import backups.", Toast.LENGTH_LONG).show(); return }
+            "Stopwatch / Timer", "Session Timer", "Keep Screen On", "Do Not Disturb", "Ping Test", "Game Mode" -> QuickToolsActivity::class.java
             "Clear Memory", "Process Info", "Temperature Monitor" -> DeviceInfoActivity::class.java
-            "Screen Filters", "Screen Magnifier" -> ScreenFilterActivity::class.java
+            "Screen Filters" -> ScreenFilterActivity::class.java
             "Overlay Permission", "Accessibility Service", "Usage Access", "Shizuku / ADB / Wireless Debugging", "Root Access" -> PermissionsActivity::class.java
             else -> {
                 Toast.makeText(this, "$name module is listed; its full engine is still being built.", Toast.LENGTH_LONG).show()
