@@ -1,45 +1,61 @@
 package com.xeno.knoxsgamespace.data
 
+import android.util.Base64
+
 data class CrosshairProfile(
     val name: String = "Default",
-    val shape: String = "cross", // "cross" | "circle" | "dot" | "t_shape"
-    val color: Int = 0xFFFF3B3B.toInt(), // ARGB
+    val shape: String = "cross",
+    val color: Int = 0xFFFF3B3B.toInt(),
     val sizePx: Int = 40,
     val strokePx: Int = 4,
-    val alpha: Int = 220,       // 0..255
+    val alpha: Int = 220,
     val xOffset: Int = 0,
     val yOffset: Int = 0,
     val centered: Boolean = true
 )
 
 object CrosshairSerializer {
+    private const val VERSION = "C2"
+    private fun encode(value: String) =
+        Base64.encodeToString(value.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+    private fun decode(value: String) =
+        String(Base64.decode(value, Base64.DEFAULT), Charsets.UTF_8)
 
-    fun serialize(list: List<CrosshairProfile>): String {
-        return list.joinToString("====") { p ->
-            listOf(
-                "PROFILE|${esc(p.name)}|${p.shape}|${p.color}|${p.sizePx}|${p.strokePx}|${p.alpha}|${p.xOffset}|${p.yOffset}|${if (p.centered) 1 else 0}"
-            ).joinToString("\n")
+    fun serialize(list: List<CrosshairProfile>): String = buildString {
+        append(VERSION)
+        list.take(100).forEach { p ->
+            append('\n').append("PROFILE|")
+                .append(encode(p.name.take(80))).append('|')
+                .append(p.shape.takeIf { it in setOf("cross", "circle", "dot", "t_shape") } ?: "cross").append('|')
+                .append(p.color).append('|')
+                .append(p.sizePx.coerceIn(8, 300)).append('|')
+                .append(p.strokePx.coerceIn(1, 30)).append('|')
+                .append(p.alpha.coerceIn(0, 255)).append('|')
+                .append(p.xOffset.coerceIn(-10000, 10000)).append('|')
+                .append(p.yOffset.coerceIn(-10000, 10000)).append('|')
+                .append(if (p.centered) 1 else 0)
         }
     }
 
     fun deserialize(raw: String): List<CrosshairProfile> {
         if (raw.isBlank()) return emptyList()
-        return raw.split("====").mapNotNull { block ->
-            val line = block.trim().lines().firstOrNull { it.startsWith("PROFILE|") } ?: return@mapNotNull null
-            val p = line.split("|")
+        val versioned = raw.lineSequence().firstOrNull() == VERSION
+        return raw.lineSequence().drop(if (versioned) 1 else 0).mapNotNull { line ->
+            val p = line.trim().split("|")
+            if (p.size < 10 || p[0] != "PROFILE") return@mapNotNull null
+            val name = runCatching { if (versioned) decode(p[1]) else p[1].replace("/", "|") }
+                .getOrDefault("Crosshair")
             CrosshairProfile(
-                name = esc(p.getOrNull(1) ?: "Default"),
-                shape = p.getOrNull(2) ?: "cross",
-                color = p.getOrNull(3)?.toLongOrNull()?.toInt() ?: 0xFFFF3B3B.toInt(),
-                sizePx = p.getOrNull(4)?.toIntOrNull() ?: 40,
-                strokePx = p.getOrNull(5)?.toIntOrNull() ?: 4,
-                alpha = p.getOrNull(6)?.toIntOrNull() ?: 220,
-                xOffset = p.getOrNull(7)?.toIntOrNull() ?: 0,
-                yOffset = p.getOrNull(8)?.toIntOrNull() ?: 0,
-                centered = p.getOrNull(9) == "1"
+                name = name.take(80).ifBlank { "Crosshair" },
+                shape = p[2].takeIf { it in setOf("cross", "circle", "dot", "t_shape") } ?: "cross",
+                color = p[3].toLongOrNull()?.toInt() ?: 0xFFFF3B3B.toInt(),
+                sizePx = (p[4].toIntOrNull() ?: 40).coerceIn(8, 300),
+                strokePx = (p[5].toIntOrNull() ?: 4).coerceIn(1, 30),
+                alpha = (p[6].toIntOrNull() ?: 220).coerceIn(0, 255),
+                xOffset = (p[7].toIntOrNull() ?: 0).coerceIn(-10000, 10000),
+                yOffset = (p[8].toIntOrNull() ?: 0).coerceIn(-10000, 10000),
+                centered = p[9] == "1"
             )
-        }
+        }.take(100).toList()
     }
-
-    private fun esc(s: String) = s.replace("|", "/").replace("\n", " ")
 }
