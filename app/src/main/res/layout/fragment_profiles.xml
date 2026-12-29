@@ -6,8 +6,16 @@
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:text="PROFILES" android:textColor="@color/neon_green"
         android:textSize="20sp" android:textStyle="bold"/>
-    <TextView android:id="@+id/tvProfiles"
+    <TextView android:id="@+id/tvProfiles" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="16dp"
+        android:textColor="@color/text_primary" android:textSize="14sp"/>
+    <Button android:id="@+id/btnExportProfiles" style="@style/NeonButton"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" android:textColor="@color/text_primary"
-        android:textSize="14sp"/>
+        android:layout_marginTop="18dp" android:text="Export All Profiles"/>
+    <Button android:id="@+id/btnImportProfiles" style="@style/NeonButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="Import Backup"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Import replaces the current KNOX settings and profiles. Keep a backup before importing."
+        android:textColor="@color/text_secondary" android:paddingTop="10dp"/>
 </LinearLayout>
