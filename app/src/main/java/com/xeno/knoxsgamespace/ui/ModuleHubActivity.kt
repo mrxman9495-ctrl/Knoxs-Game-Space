@@ -4,6 +4,11 @@ import android.app.Activity
 import android.graphics.Color
 import android.content.Intent
 import android.widget.Toast
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import com.xeno.knoxsgamespace.core.PermissionManager
+import com.xeno.knoxsgamespace.services.FloatingPanelService
+import com.xeno.knoxsgamespace.services.MonitorService
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
@@ -22,7 +27,7 @@ class ModuleHubActivity : Activity() {
         ),
         "MACRO & CONTROL" to listOf(
             Module("Macro Recorder / Editor","Local touch-pad recorder plus manual gesture editor and Accessibility playback; cannot record game touches.","PARTIAL"),
-            Module("Key Mapping","Multi-button coordinate layouts with tap, hold and repeat overlay actions.","PARTIAL"),
+            Module("Key Mapping","Multi-button coordinate layouts with tap, hold, repeat and draggable saved positions.","PARTIAL"),
             Module("Virtual Mouse","Draggable pointer and tap controls through user-enabled Accessibility.","AVAILABLE"),
             Module("Joystick","On-screen directional pointer pad and tap controls.","AVAILABLE"),
             Module("Swipe / Scroll / Long Press","Directional swipe, scroll and drag gesture controls.","PARTIAL"),
@@ -38,7 +43,7 @@ class ModuleHubActivity : Activity() {
             Module("Screen Off","User-approved device-admin lock shortcut.","PARTIAL")
         ),
         "MONITOR & DEVICE" to listOf(
-            Module("FPS Monitor","Frame-rate estimate only where measurable.","PARTIAL"),
+            Module("FPS Monitor","App frame estimate plus optional user-approved SurfaceFlinger display cadence; not per-game FPS.","PARTIAL"),
             Module("Device Graph","CPU, memory, battery and thermal telemetry.","PARTIAL"),
             Module("Temperature Monitor","Battery temperature and Android thermal status.","PARTIAL"),
             Module("Touch Statistics","Counts KNOX-issued gestures only; Android hides raw game touch data.","PARTIAL"),
@@ -90,7 +95,15 @@ class ModuleHubActivity : Activity() {
             "Virtual Crosshair" -> CrosshairConfigActivity::class.java
             "Crazy Tap" -> TapConfigActivity::class.java
             "FPS Monitor", "Device Graph" -> {
-                Toast.makeText(this, "Use Tools → FPS / Device Monitor after granting Overlay.", Toast.LENGTH_LONG).show()
+                startOverlayService(MonitorService::class.java)
+                return
+            }
+            "Floating Gaming Panel" -> {
+                startOverlayService(FloatingPanelService::class.java)
+                return
+            }
+            "Game Library" -> {
+                Toast.makeText(this, "Open the Games tab in the main navigation to browse and launch installed games.", Toast.LENGTH_LONG).show()
                 return
             }
             "Free Fire Sensitivity" -> SensitivityActivity::class.java
@@ -107,6 +120,21 @@ class ModuleHubActivity : Activity() {
             }
         }
         startActivity(Intent(this, target))
+    }
+
+    private fun startOverlayService(serviceClass: Class<out android.app.Service>) {
+        val permissions = PermissionManager(this)
+        if (!permissions.hasOverlayPermission()) {
+            permissions.openOverlaySettings()
+            Toast.makeText(this, "Allow Display over other apps, then open this module again.", Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            ContextCompat.startForegroundService(this, Intent(this, serviceClass))
+            Toast.makeText(this, "Started ${serviceClass.simpleName.removeSuffix("Service")}", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Android blocked the service. Check permissions and notifications.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun dp(v:Int)= (v*resources.displayMetrics.density).toInt()
