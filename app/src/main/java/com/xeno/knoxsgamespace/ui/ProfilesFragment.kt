@@ -14,6 +14,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.xeno.knoxsgamespace.R
 import com.xeno.knoxsgamespace.core.Constants
+import com.xeno.knoxsgamespace.data.KeymapSerializer
+import com.xeno.knoxsgamespace.data.MacroSerializer
+import com.xeno.knoxsgamespace.data.CrosshairSerializer
+import com.xeno.knoxsgamespace.data.SensitivitySerializer
 
 class ProfilesFragment : Fragment() {
     private var profilesView: TextView? = null
@@ -44,15 +48,18 @@ class ProfilesFragment : Fragment() {
         val ctx = context ?: return
         val target = profilesView ?: return
         val prefs = ctx.getSharedPreferences(Constants.PREFS, Context.MODE_PRIVATE)
-        fun count(key: String) = prefs.getString(key, "").orEmpty().let { raw ->
-            if (raw.isBlank()) 0 else raw.split("====").count { it.isNotBlank() }
-        }
+        val keymaps = KeymapSerializer.deserialize(prefs.getString(Constants.KEY_KEYMAP_PROFILES, "").orEmpty()).size
+        val macros = MacroSerializer.deserialize(prefs.getString(Constants.KEY_MACRO_PROFILES, "").orEmpty()).size
+        val crosshairs = CrosshairSerializer.deserialize(prefs.getString(Constants.KEY_CROSSHAIR_PROFILES, "").orEmpty()).size
+        val sensitivities = SensitivitySerializer.deserialize(prefs.getString(Constants.KEY_SENS_PROFILES, "").orEmpty()).size
+        val tapProfiles = if (prefs.contains("tap_x") || prefs.contains("tap_y") ||
+            prefs.contains("tap_interval") || prefs.contains("tap_count")) 1 else 0
         target.text = """
-            Keymap profiles: ${count(Constants.KEY_KEYMAP_PROFILES)}
-            Macro profiles: ${count(Constants.KEY_MACRO_PROFILES)}
-            Crosshair profiles: ${count(Constants.KEY_CROSSHAIR_PROFILES)}
-            Tap profiles: ${count(Constants.KEY_TAP_PROFILES)}
-            Sensitivity profiles: ${count(Constants.KEY_SENS_PROFILES)}
+            Keymap profiles: $keymaps
+            Macro profiles: $macros
+            Crosshair profiles: $crosshairs
+            Tap configuration: $tapProfiles
+            Sensitivity profiles: $sensitivities
         """.trimIndent()
     }
 
