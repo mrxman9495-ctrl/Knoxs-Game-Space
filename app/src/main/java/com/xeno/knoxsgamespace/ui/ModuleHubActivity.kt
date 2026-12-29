@@ -65,7 +65,7 @@ class ModuleHubActivity : Activity() {
             Module("Overlay Permission","Draw over other apps permission.","AVAILABLE"),
             Module("Accessibility Service","User-enabled gesture service.","AVAILABLE"),
             Module("Usage Access","User-authorized usage statistics.","AVAILABLE"),
-            Module("Shizuku / ADB / Wireless Debugging","Optional user-started privileged bridge.","PLANNED"),
+            Module("Shizuku / ADB / Wireless Debugging","Binder detection, explicit permission request and restricted read-only Android property query; no arbitrary shell execution.","PARTIAL"),
             Module("Root Access","Optional explicit superuser authorization.","AVAILABLE")
         )
     )
