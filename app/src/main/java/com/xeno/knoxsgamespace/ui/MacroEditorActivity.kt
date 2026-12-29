@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -34,6 +35,7 @@ class MacroEditorActivity : AppCompatActivity() {
     private lateinit var y2: EditText
     private lateinit var duration: EditText
     private lateinit var delay: EditText
+    private lateinit var loopInput: CheckBox
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +50,11 @@ class MacroEditorActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnPlay).setOnClickListener{playMacro()}
         findViewById<Button>(R.id.btnStop).setOnClickListener{MacroAccessibilityService.instance?.stopMacro();toast("Macro stopped")}
         val root=findViewById<LinearLayout>(R.id.macroRoot)
+        loopInput = CheckBox(this).apply {
+            text = "Loop continuously until Stop is pressed"
+            setTextColor(Color.WHITE)
+        }
+        root.addView(loopInput)
         root.addView(TextView(this).apply{text="RECORD GESTURES ON THIS PAD";textSize=16f;setTextColor(0xFF50FF96.toInt());setPadding(0,dp(16),0,dp(6))})
         root.addView(GesturePadView(),LinearLayout.LayoutParams(-1,dp(210)))
         addButton(root,"Remove Last Event"){if(events.isNotEmpty()){events.removeAt(events.lastIndex);renderEvents()}}
@@ -71,7 +78,7 @@ class MacroEditorActivity : AppCompatActivity() {
     private fun saveMacro() {
         if(events.isEmpty()){toast("Record or add at least one gesture first");return}
         val name=nameInput.text.toString().trim().ifBlank{"Macro ${System.currentTimeMillis()%10000}"}
-        val profile=MacroProfile(name,events.toList(),repeatInput.number(1).coerceIn(1,Constants.MAX_REPEAT_COUNT))
+        val profile=MacroProfile(name,events.toList(),repeatInput.number(1).coerceIn(1,Constants.MAX_REPEAT_COUNT),loopInput.isChecked)
         val list=MacroSerializer.deserialize(prefs.getString(Constants.KEY_MACRO_PROFILES,"").orEmpty()).filterNot{it.name==name}.toMutableList()
         list+=profile;prefs.edit().putString(Constants.KEY_MACRO_PROFILES,MacroSerializer.serialize(list)).apply()
         toast("Saved ${profile.events.size} gestures in $name")
@@ -80,7 +87,7 @@ class MacroEditorActivity : AppCompatActivity() {
         val list=MacroSerializer.deserialize(prefs.getString(Constants.KEY_MACRO_PROFILES,"").orEmpty())
         if(list.isEmpty()){toast("No saved macros");return}
         AlertDialog.Builder(this).setTitle("Choose macro").setItems(list.map{it.name}.toTypedArray()){_,which->
-            val selected=list[which];events.clear();events.addAll(selected.events);nameInput.setText(selected.name);repeatInput.setText(selected.repeatCount.toString());renderEvents();toast("Loaded ${selected.name}")
+            val selected=list[which];events.clear();events.addAll(selected.events);nameInput.setText(selected.name);repeatInput.setText(selected.repeatCount.toString());loopInput.isChecked=selected.loop;renderEvents();toast("Loaded ${selected.name}")
         }.setNegativeButton("Cancel",null).show()
     }
     private fun playMacro() {
