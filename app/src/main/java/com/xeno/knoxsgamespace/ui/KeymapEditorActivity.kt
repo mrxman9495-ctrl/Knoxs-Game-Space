@@ -35,14 +35,16 @@ class KeymapEditorActivity : AppCompatActivity() {
                 size.text.toString().toIntOrNull()?.coerceIn(36,160) ?: 72,
                 buttonType, repeat.text.toString().toLongOrNull()?.coerceIn(20L,5000L) ?: 100L, buttonLabel)
             val profiles = KeymapSerializer.deserialize(prefs.getString(Constants.KEY_KEYMAP_PROFILES, "").orEmpty())
-                .filterNot { it.name == profileName }.toMutableList()
-            profiles += KeymapProfile(profileName, listOf(button))
-            prefs.edit().putString(Constants.KEY_KEYMAP_PROFILES, KeymapSerializer.serialize(profiles))
+            val existing = profiles.firstOrNull { it.name == profileName }
+            val updatedProfile = KeymapProfile(profileName, (existing?.buttons.orEmpty() + button).takeLast(24))
+            val updatedProfiles = profiles.filterNot { it.name == profileName }.toMutableList()
+            updatedProfiles += updatedProfile
+            prefs.edit().putString(Constants.KEY_KEYMAP_PROFILES, KeymapSerializer.serialize(updatedProfiles))
                 .putString(Constants.KEY_ACTIVE_PROFILE, profileName).apply()
             val pm = PermissionManager(this)
             if (!pm.hasOverlayPermission()) { pm.openOverlaySettings(); toast("Grant overlay permission then press Save again"); return@setOnClickListener }
             if (!pm.hasAccessibilityPermission()) { pm.openAccessibilitySettings(); toast("Enable Accessibility then press Save again"); return@setOnClickListener }
-            try { startForegroundService(Intent(this, KeymapOverlayService::class.java)); toast("Keymap overlay started") }
+            try { startForegroundService(Intent(this, KeymapOverlayService::class.java)); toast("Layout saved with ${updatedProfile.buttons.size} buttons; overlay started") }
             catch (_: Exception) { toast("Could not start overlay") }
         }
         findViewById<Button>(R.id.btnStop).setOnClickListener { stopService(Intent(this, KeymapOverlayService::class.java)) }
